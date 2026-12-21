@@ -1,0 +1,368 @@
+export type SourceTier = 'TIER_1' | 'TIER_2' | 'TIER_3' | 'TIER_4';
+export type FreshnessState = 'VERIFIED' | 'STALE' | 'UNKNOWN' | 'UNAVAILABLE';
+export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MODERATE';
+
+export interface ApiErrorEnvelope {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}
+
+export interface HealthResponse {
+  status: string;
+  engine_version: string;
+  backend_version: string;
+  routing_provider: string;
+  routing_fallback_active: boolean;
+  routing_warning: string | null;
+  simulated: boolean;
+  watermark: string;
+  sim_now: string;
+  offline_mode: boolean;
+  disclaimer: string;
+}
+
+export interface ConditionalRequirementConfig {
+  type: 'static' | 'live';
+  key: string;
+  when_flag: string;
+}
+
+export interface PathwayConfigView {
+  pathway_id: string;
+  time_critical: boolean;
+  required_static: string[];
+  required_live: string[];
+  intake_flags: Record<string, boolean>;
+  conditional_requirements: ConditionalRequirementConfig[];
+  prep_minutes_default: number;
+  stale_resource_eta_tolerance_minutes: number;
+}
+
+export interface ResourceDefinitionView {
+  resource_id: string;
+  value_type: 'boolean' | 'count';
+  kind: 'flag' | 'consumable' | 'serial';
+  default_ttl_minutes: number;
+  default_service_minutes: number;
+  available_boolean_value: boolean;
+  description: string;
+}
+
+export interface OriginOption {
+  label: string;
+  lat: number;
+  lon: number;
+}
+
+export interface TrafficRegimeInfo {
+  multiplier: number;
+  interval_minus_minutes: number;
+  interval_plus_minutes: number;
+  basis_label: string;
+}
+
+export interface ScenarioMeta {
+  scenario_id: string;
+  title: string;
+  description: string;
+  seed: number;
+  sim_start_utc: string;
+}
+
+export interface AppConfigResponse {
+  simulated: boolean;
+  watermark: string;
+  disclaimer: string;
+  risk_notice: string;
+  pathways: Record<string, PathwayConfigView>;
+  resources: Record<string, ResourceDefinitionView>;
+  static_capabilities: Record<string, { description?: string }>;
+  scoring_summary: Record<string, unknown>;
+  demo_origins: Record<string, OriginOption>;
+  traffic_regimes: Record<string, TrafficRegimeInfo>;
+  scenarios: Record<string, ScenarioMeta>;
+}
+
+export interface LocationModel {
+  lat: number;
+  lon: number;
+  corridor_label?: string | null;
+}
+
+export interface EtaInterval {
+  low: number;
+  expected: number;
+  high: number;
+  basis_label: string;
+  simulated_estimate: boolean;
+}
+
+export interface ResourceView {
+  resource_id: string;
+  value_type: 'boolean' | 'count';
+  kind: 'flag' | 'consumable' | 'serial';
+  description: string;
+  value: boolean | number | null;
+  source_tier: SourceTier | null;
+  source: string | null;
+  observed_at: string | null;
+  age_minutes: number | null;
+  ttl_minutes: number;
+  freshness_state: FreshnessState;
+  uncommitted_count: number | null;
+  active_inbound_count: number;
+  serial_queue_minutes: number;
+  available_boolean_value: boolean | null;
+}
+
+export interface ConfirmationRequestView {
+  request_id: string;
+  incident_id: string;
+  hospital_id: string;
+  resource_id: string;
+  status: string;
+  requested_at: string;
+  responded_at: string | null;
+  note: string | null;
+}
+
+export interface PreAlertSummaryView {
+  incident_id: string;
+  hospital_id: string;
+  status: string;
+  updated_at: string;
+  preparation_started_at: string | null;
+  initial_remaining_minutes: number | null;
+  confirmed_remaining_minutes: number | null;
+  handover_card: Record<string, unknown>;
+  notice: string;
+}
+
+export interface HospitalView {
+  hospital_id: string;
+  display_name: string;
+  synthetic: boolean;
+  simulated: boolean;
+  static_registry_tier: string;
+  location: LocationModel;
+  static_capabilities: Record<string, boolean>;
+  prep_minutes_by_pathway: Record<string, number>;
+  resources: ResourceView[];
+  pending_confirmations: ConfirmationRequestView[];
+  incoming_prealerts: PreAlertSummaryView[];
+  handover_history: Record<string, Record<string, number>>;
+  recent_events: Record<string, unknown>[];
+}
+
+export interface HospitalsListResponse {
+  hospitals: HospitalView[];
+  simulated: boolean;
+  watermark: string;
+}
+
+export interface RequirementView {
+  key: string;
+  type: string;
+  state: FreshnessState;
+  reason: string;
+  age_minutes: number | null;
+  ttl_minutes: number | null;
+  risk: number;
+}
+
+export interface RouteInfoView {
+  hospital_id: string;
+  provider: string;
+  fallback_active: boolean;
+  route_variant: 'normal' | 'flood_avoid' | string;
+  flooded_avoided: boolean;
+  eta_interval: EtaInterval;
+  geometry: {
+    type: 'LineString';
+    coordinates: [number, number][];
+  };
+}
+
+export interface ScoreComponentsView {
+  base_eta_minutes: number;
+  prep_and_queue_minutes: number;
+  serial_queue_minutes: number;
+  readiness_risk_heuristic: number;
+  redirect_cost_minutes: number;
+  weighted_redirect_penalty_minutes: number;
+  per_resource_risks: Record<string, number>;
+  scarce_consumable_bump_applied: boolean;
+  prealert_timeout_risk_applied: boolean;
+  beta_binomial_history_used: boolean;
+  heuristic_note: string;
+}
+
+export interface CandidateView {
+  hospital_id: string;
+  display_name: string;
+  eta_minutes: number;
+  prep_minutes: number;
+  serial_queue_minutes: number;
+  readiness_risk_heuristic: number;
+  redirect_cost_minutes: number;
+  risk_adjusted_t2t_minutes: number;
+  stale_essential: boolean;
+  plan_a_restricted: boolean;
+  explanation: string;
+  requirements: RequirementView[];
+  eta_interval: EtaInterval | null;
+  manual_confirmation_required: boolean;
+  prealert_status: string | null;
+  score_components: ScoreComponentsView | null;
+}
+
+export interface FloodPolygonCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    properties: {
+      polygon_id: string;
+      label?: string;
+      simulated?: boolean;
+      [key: string]: unknown;
+    };
+    geometry: {
+      type: 'Polygon';
+      coordinates: [number, number][][];
+    };
+  }[];
+}
+
+export interface RecommendationResponse {
+  incident_id: string;
+  pathway_id: string;
+  sim_now: string;
+  plan_a: CandidateView | null;
+  plan_b: CandidateView | null;
+  plan_c: CandidateView | null;
+  ranked_candidates: CandidateView[];
+  excluded: Record<string, string[]>;
+  warnings: string[];
+  manual_dispatcher_review_required: boolean;
+  manual_review_reason: string | null;
+  routes: Record<string, RouteInfoView>;
+  active_flood_polygons: FloodPolygonCollection;
+  routing_provider: string;
+  routing_fallback_active: boolean;
+  simulated: boolean;
+  disclaimer: string;
+  risk_notice: string;
+}
+
+export interface TimelineEvent {
+  event_id: string;
+  seq: number;
+  sim_now: string;
+  actor_role: string;
+  event_type: string;
+  summary: string;
+  incident_id: string | null;
+  hospital_id: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface IncidentSummaryView {
+  incident_id: string;
+  pathway_id: string;
+  origin_id: string;
+  severity: SeverityLevel;
+  intake_flags: Record<string, boolean>;
+  created_at: string;
+  selected_destination_id: string | null;
+  plan_a_hospital_id: string | null;
+  plan_b_hospital_id: string | null;
+  plan_c_hospital_id: string | null;
+  manual_dispatcher_review_required: boolean;
+  simulated: boolean;
+}
+
+export interface OverrideRecord {
+  event_id: string;
+  incident_id: string;
+  target_hospital_id: string;
+  engine_plan_a_id: string | null;
+  reason: string;
+  operator_role: string;
+  recorded_at: string;
+}
+
+export interface IncidentsListResponse {
+  incidents: IncidentSummaryView[];
+  simulated: boolean;
+}
+
+export interface CreateIncidentPayload {
+  pathway_id: string;
+  origin_id: string;
+  severity: SeverityLevel;
+  intake_flags: Record<string, boolean>;
+  age_band: string;
+  synthetic_vitals: Record<string, string | number>;
+  last_known_well_minutes_ago: number | null;
+  interventions_given: string[];
+}
+
+export interface CreateIncidentResponse {
+  incident: IncidentSummaryView;
+  handover_card: Record<string, unknown>;
+  recommendation: RecommendationResponse;
+}
+
+export interface IncidentDetailResponse {
+  incident: IncidentSummaryView;
+  handover_card: Record<string, unknown>;
+  prealerts: PreAlertSummaryView[];
+  confirmations: ConfirmationRequestView[];
+  overrides: OverrideRecord[];
+  timeline: TimelineEvent[];
+  recommendation: RecommendationResponse;
+}
+
+export interface OverridePayload {
+  target_hospital_id: string;
+  reason: string;
+  operator_role?: string;
+}
+
+export interface OverrideResponse {
+  applied: boolean;
+  event_id: string;
+  incident_id: string;
+  selected_destination_id: string;
+  engine_plan_a_id: string | null;
+  reason: string;
+  operator_role: string;
+  recorded_at: string;
+}
+
+export interface PreAlertCreateResponse {
+  applied: boolean;
+  event_id: string;
+  prealert: PreAlertSummaryView;
+  confirmation_requests: ConfirmationRequestView[];
+  timeline_event: TimelineEvent | null;
+  notice: string;
+}
+
+export interface WsEventMessage {
+  type:
+    | 'pong'
+    | 'hospital_updated'
+    | 'incident_updated'
+    | 'prealert_updated'
+    | 'confirmation_updated'
+    | 'sim_updated'
+    | 'sim_run_completed';
+  seq?: number;
+  sim_now?: string;
+  event_id?: string;
+  payload?: Record<string, unknown>;
+}

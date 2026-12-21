@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ops-bg: #090f1a;
+  --color-ops-surface: #0f172a;
+  --color-ops-card: #131c2e;
+  --color-ops-card-elevated: #172236;
+  --color-ops-border: #223047;
+  --color-ops-border-strong: #2e405e;
+  --color-ops-gold: #d4a64a;
+  --color-ops-gold-soft: #f0ca75;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 12% -10%, rgba(212, 166, 74, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 0%, rgba(30, 58, 95, 0.35), transparent 42%),
+    #090f1a;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for ops panels */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b1220;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #25344d;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #364b6e;
+}
+
+/* Simulated watermark diagonal grid for map placeholder */
+.ops-map-grid {
+  background-color: #0b1322;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
