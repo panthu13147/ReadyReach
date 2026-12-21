@@ -26,6 +26,8 @@ interface LayoutProps {
   health: HealthResponse | null;
   connectionMode: ConnectionMode;
   backendReachable: boolean;
+  isUsingCache?: boolean;
+  cacheSavedAt?: string | null;
   children: React.ReactNode;
 }
 
@@ -64,6 +66,8 @@ export function Layout({
   health,
   connectionMode,
   backendReachable,
+  isUsingCache = false,
+  cacheSavedAt = null,
   children,
 }: LayoutProps) {
   const effectiveConn: ConnectionMode = !backendReachable ? 'offline' : connectionMode;
@@ -84,7 +88,6 @@ export function Layout({
       id: 'simulation',
       label: 'Simulation Control',
       icon: <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />,
-      tag: 'Phase 4',
     },
   ];
 
@@ -163,6 +166,9 @@ export function Layout({
                     Role: Hospital {hid}
                   </option>
                 ))}
+                <option value="sim_operator" className="bg-[#0f172a]">
+                  Role: Sim Operator
+                </option>
               </select>
             </label>
 
@@ -190,14 +196,25 @@ export function Layout({
           </div>
         </div>
 
-        {/* Disconnected / fallback notice strip */}
-        {!backendReachable && (
+        {/* Disconnected / cached / fallback notice strip */}
+        {(!backendReachable || isUsingCache) && (
           <div
             role="alert"
-            className="border-t border-rose-500/40 bg-rose-950/70 px-4 py-1.5 text-center text-xs font-medium text-rose-100"
+            data-testid="cached-stale-banner"
+            className={`border-t px-4 py-1.5 text-center text-xs font-medium ${
+              !backendReachable
+                ? 'border-rose-500/40 bg-rose-950/70 text-rose-100'
+                : 'border-amber-500/40 bg-amber-950/60 text-amber-100'
+            }`}
           >
-            <ShieldAlert className="mr-1.5 inline h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
-            Connection lost to ReadyReach backend. Showing last retrieved state (if any) — live updates paused until reconnected.
+            <ShieldAlert
+              className={`mr-1.5 inline h-3.5 w-3.5 ${!backendReachable ? 'text-rose-300' : 'text-amber-300'}`}
+              aria-hidden="true"
+            />
+            {!backendReachable
+              ? 'Connection lost to ReadyReach backend. Showing cached snapshot (may be stale) — live updates paused until reconnected.'
+              : 'Simulated Offline Mode active — displayed recommendations & routes are cached and may be stale; new operator actions are queued with UUIDs.'}
+            {cacheSavedAt ? ` (Snapshot: ${formatSimTime(cacheSavedAt)})` : ''}
           </div>
         )}
         {backendReachable && health?.routing_fallback_active && (

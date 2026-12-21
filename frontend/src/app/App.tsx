@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
-import { EmptyState, ErrorState, LoadingState } from '../components/EmptyErrorState';
+import { ErrorState, LoadingState } from '../components/EmptyErrorState';
 import { DispatcherView } from '../features/dispatcher/DispatcherView';
 import { HospitalConsoleView } from '../features/hospital/HospitalView';
+import { SimulationView } from '../features/simulation/SimulationView';
 import { api } from '../services/api';
+import {
+  clearOfflineQueue,
+  createOfflineEvent,
+  enqueueOfflineEvent,
+  loadCachedSnapshot,
+  loadOfflineQueue,
+  saveCachedSnapshot,
+} from '../services/offlineCache';
 import { LiveEventClient, type ConnectionMode } from '../services/ws';
 import type {
   AppConfigResponse,
@@ -11,6 +19,10 @@ import type {
   HospitalView,
   IncidentDetailResponse,
   IncidentSummaryView,
+  QueuedOfflineEvent,
+  SimulationEventType,
+  SimulationStateView,
+  SyncConflict,
 } from '../types/api';
 import { Layout, type DemoRole, type WorkspaceTab } from './Layout';
 
@@ -21,6 +33,7 @@ export function App() {
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
+  const [simState, setSimState] = useState<SimulationStateView | null>(null);
   const [hospitals, setHospitals] = useState<HospitalView[]>([]);
   const [scopedHospital, setScopedHospital] = useState<HospitalView | null>(null);
   const [hospitalLoading, setHospitalLoading] = useState(false);
@@ -29,6 +42,14 @@ export function App() {
   const [incidents, setIncidents] = useState<IncidentSummaryView[]>([]);
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<IncidentDetailResponse | null>(null);
+
+  const [offlineQueue, setOfflineQueue] = useState<QueuedOfflineEvent[]>(() => loadOfflineQueue());
+  const [cacheSavedAt, setCacheSavedAt] = useState<string | null>(() => loadCachedSnapshot().savedAt);
+  const [lastSyncSummary, setLastSyncSummary] = useState<{
+    applied: number;
+    deduped: number;
+    conflicts: SyncConflict[];
+  } | null>(null);
 
   const [bootLoading, setBootLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -41,9 +62,11 @@ export function App() {
   selectedIncidentRef.current = selectedIncidentId;
 
   const activeHospitalIdRef = useRef<string | null>(null);
-  activeHospitalIdRef.current = demoRole !== 'dispatcher' ? demoRole : null;
+  activeHospitalIdRef.current =
+    demoRole !== 'dispatcher' && demoRole !== 'sim_operator' ? demoRole : null;
 
   const hospitalIds = useMemo(() => hospitals.map((h) => h.hospital_id), [hospitals]);
+  const isUsingCache = !backendReachable || Boolean(simState?.offline_mode);
 
   const fetchScopedHospital = useCallback(async (hospitalId: string, silent = false) => {
     if (!silent) setHospitalLoading(true);
@@ -68,6 +91,7 @@ export function App() {
     try {
       const full = await api.getIncident(incidentId);
       setDetail(full);
+      setCacheSavedAt(saveCachedSnapshot({ detail: full }));
       setBackendReachable(true);
     } catch (err) {
       setDetailError(err instanceof Error ? err.message : 'Unable to fetch incident detail.');
@@ -80,15 +104,18 @@ export function App() {
   const refreshLive = useCallback(
     async (silent = true) => {
       try {
-        const [nextHealth, hospRes, incRes] = await Promise.all([
+        const [nextHealth, nextSim, hospRes, incRes] = await Promise.all([
           api.getHealth(),
+          api.getSimulationState(),
           api.listHospitals(),
           api.listIncidents(),
         ]);
         setHealth(nextHealth);
+        setSimState(nextSim);
         setHospitals(hospRes.hospitals);
         setIncidents(incRes.incidents);
         setBackendReachable(true);
+        setCacheSavedAt(saveCachedSnapshot({ hospitals: hospRes.hospitals, simState: nextSim }));
 
         const currentId = selectedIncidentRef.current;
         if (currentId && incRes.incidents.some((i) => i.incident_id === currentId)) {
@@ -108,29 +135,38 @@ export function App() {
         }
       } catch (err) {
         setBackendReachable(false);
+        // Hydrate cached snapshot cleanly when backend becomes unreachable.
+        const cached = loadCachedSnapshot();
+        if (cached.savedAt) setCacheSavedAt(cached.savedAt);
+        if (cached.hospitals && hospitals.length === 0) setHospitals(cached.hospitals);
+        if (cached.simState && !simState) setSimState(cached.simState);
+        if (cached.detail && !detail) setDetail(cached.detail);
         if (!silent) {
           setBootError(err instanceof Error ? err.message : 'Failed to connect to backend.');
         }
       }
     },
-    [fetchDetail, fetchScopedHospital],
+    [detail, fetchDetail, fetchScopedHospital, hospitals.length, simState],
   );
 
   const bootstrap = useCallback(async () => {
     setBootLoading(true);
     setBootError(null);
     try {
-      const [nextHealth, nextConfig, hospRes, incRes] = await Promise.all([
+      const [nextHealth, nextConfig, nextSim, hospRes, incRes] = await Promise.all([
         api.getHealth(),
         api.getConfig(),
+        api.getSimulationState(),
         api.listHospitals(),
         api.listIncidents(),
       ]);
       setHealth(nextHealth);
       setConfig(nextConfig);
+      setSimState(nextSim);
       setHospitals(hospRes.hospitals);
       setIncidents(incRes.incidents);
       setBackendReachable(true);
+      setCacheSavedAt(saveCachedSnapshot({ hospitals: hospRes.hospitals, simState: nextSim }));
 
       if (incRes.incidents.length > 0) {
         const target = selectedIncidentRef.current ?? incRes.incidents[0].incident_id;
@@ -149,6 +185,11 @@ export function App() {
       }
     } catch (err) {
       setBackendReachable(false);
+      const cached = loadCachedSnapshot();
+      if (cached.hospitals) setHospitals(cached.hospitals);
+      if (cached.simState) setSimState(cached.simState);
+      if (cached.detail) setDetail(cached.detail);
+      if (cached.savedAt) setCacheSavedAt(cached.savedAt);
       setBootError(
         err instanceof Error ? err.message : 'Could not reach the ReadyReach FastAPI backend.',
       );
@@ -186,6 +227,9 @@ export function App() {
     if (nextRole === 'dispatcher') {
       setActiveTab('dispatcher');
       setScopedHospital(null);
+    } else if (nextRole === 'sim_operator') {
+      setActiveTab('simulation');
+      setScopedHospital(null);
     } else {
       setLastHospitalId(nextRole);
       setActiveTab('hospital');
@@ -196,13 +240,15 @@ export function App() {
 
   const handleTabChange = (tab: WorkspaceTab) => {
     setActiveTab(tab);
-    if (tab === 'hospital' && demoRole === 'dispatcher') {
+    if (tab === 'hospital' && (demoRole === 'dispatcher' || demoRole === 'sim_operator')) {
       const target = lastHospitalId || hospitalIds[0] || 'H1';
       setDemoRole(target);
       setScopedHospital(null);
       void fetchScopedHospital(target, false);
     } else if (tab === 'dispatcher' && demoRole !== 'dispatcher') {
       setDemoRole('dispatcher');
+    } else if (tab === 'simulation' && demoRole !== 'sim_operator') {
+      setDemoRole('sim_operator');
     }
   };
 
@@ -214,7 +260,81 @@ export function App() {
   const handleIncidentCreated = async (newDetail: IncidentDetailResponse) => {
     setSelectedIncidentId(newDetail.incident.incident_id);
     setDetail(newDetail);
+    setCacheSavedAt(saveCachedSnapshot({ detail: newDetail }));
     await refreshLive(true);
+  };
+
+  const handleSyncOfflineQueue = useCallback(async () => {
+    const queued = loadOfflineQueue();
+    if (queued.length === 0) return;
+    const res = await api.sendSimulationEvent('SYNC_OFFLINE_QUEUE', {
+      events: queued.map((q) => ({
+        event_id: q.event_id,
+        event_type: q.event_type,
+        payload: q.payload,
+        base_observed_at: q.base_observed_at,
+      })),
+    });
+    clearOfflineQueue();
+    setOfflineQueue([]);
+    setLastSyncSummary({
+      applied: res.details.applied_ids?.length ?? 0,
+      deduped: res.details.deduped_ids?.length ?? 0,
+      conflicts: res.details.conflicts ?? [],
+    });
+    await refreshLive(true);
+  }, [refreshLive]);
+
+  const handleDispatchSimEvent = async (
+    eventType: SimulationEventType,
+    payload: Record<string, unknown>,
+    label: string,
+    baseObservedAt?: string | null,
+  ) => {
+    const offlineNow = Boolean(simState?.offline_mode) || !backendReachable;
+    if (offlineNow && eventType !== 'SET_OFFLINE') {
+      const item = createOfflineEvent(eventType, payload, label, baseObservedAt);
+      setOfflineQueue(enqueueOfflineEvent(item));
+      return;
+    }
+
+    const res = await api.sendSimulationEvent(eventType, payload);
+    setSimState(res.simulation_state);
+    if (eventType === 'SPAWN_SECOND_INCIDENT' && res.details?.spawned_incident) {
+      const spawned = res.details.spawned_incident as { incident_id: string };
+      setSelectedIncidentId(spawned.incident_id);
+      await fetchDetail(spawned.incident_id, true);
+    }
+    if (eventType === 'SET_OFFLINE' && payload.offline === false && loadOfflineQueue().length > 0) {
+      await handleSyncOfflineQueue();
+      return;
+    }
+    await refreshLive(true);
+  };
+
+  const handleResetScenario = async (scenarioId: string) => {
+    await api.resetSimulation(scenarioId);
+    clearOfflineQueue();
+    setOfflineQueue([]);
+    setLastSyncSummary(null);
+    setSelectedIncidentId(null);
+    setDetail(null);
+    await refreshLive(true);
+  };
+
+  const handleEnsureStrokeIncident = async () => {
+    const created = await api.createIncident({
+      pathway_id: 'STROKE',
+      origin_id: 'ghatkopar_west_corridor',
+      severity: 'CRITICAL',
+      intake_flags: {},
+      age_band: '55-64',
+      synthetic_vitals: { bp: '158/94', hr_bpm: 92, spo2_pct: 96 },
+      last_known_well_minutes_ago: 45,
+      interventions_given: ['IV line placed'],
+    });
+    const full = await api.getIncident(created.incident.incident_id);
+    await handleIncidentCreated(full);
   };
 
   return (
@@ -227,6 +347,8 @@ export function App() {
       health={health}
       connectionMode={connectionMode}
       backendReachable={backendReachable}
+      isUsingCache={isUsingCache}
+      cacheSavedAt={cacheSavedAt}
     >
       {bootLoading ? (
         <LoadingState label="Connecting to ReadyReach FastAPI backend & loading YAML pathways..." />
@@ -248,6 +370,8 @@ export function App() {
           detail={detail}
           loadingDetail={detailLoading}
           error={detailError}
+          trafficScenario={simState?.traffic_scenario ?? 'normal'}
+          offlineMode={isUsingCache}
           onRetry={() => {
             if (selectedIncidentId) void fetchDetail(selectedIncidentId, false);
             else void refreshLive(false);
@@ -259,30 +383,39 @@ export function App() {
       ) : activeTab === 'hospital' ? (
         <HospitalConsoleView
           config={config}
-          hospitalId={demoRole !== 'dispatcher' ? demoRole : lastHospitalId}
+          hospitalId={
+            demoRole !== 'dispatcher' && demoRole !== 'sim_operator'
+              ? demoRole
+              : lastHospitalId
+          }
           hospital={scopedHospital}
           loading={hospitalLoading}
           error={hospitalError}
           simNow={health?.sim_now ?? null}
           onRetry={() => {
-            const target = demoRole !== 'dispatcher' ? demoRole : lastHospitalId;
+            const target =
+              demoRole !== 'dispatcher' && demoRole !== 'sim_operator'
+                ? demoRole
+                : lastHospitalId;
             void fetchScopedHospital(target, false);
           }}
           onStateMutated={() => refreshLive(true)}
         />
       ) : (
-        <div className="mx-auto max-w-2xl py-10">
-          <EmptyState
-            title="Simulation Control & Leaflet Map — Scheduled for Phase 4"
-            description="Operator toggles (CT down/up, no-response, diversion, traffic, flood polygons, offline queue, second incident) and full interactive Leaflet map will be implemented in Phase 4."
-            action={
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#2e405e] bg-[#131c2e] px-3 py-1.5 text-xs text-slate-300">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#f0ca75]" aria-hidden="true" />
-                Simulation APIs &amp; ground-truth simulator follow in Phases 4–5
-              </span>
-            }
-          />
-        </div>
+        <SimulationView
+          config={config}
+          simState={simState}
+          hospitals={hospitals}
+          detail={detail}
+          offlineQueue={offlineQueue}
+          lastSyncSummary={lastSyncSummary}
+          cacheSavedAt={cacheSavedAt}
+          isUsingCache={isUsingCache}
+          onDispatchSimEvent={handleDispatchSimEvent}
+          onResetScenario={handleResetScenario}
+          onSyncOfflineQueue={handleSyncOfflineQueue}
+          onEnsureStrokeIncident={handleEnsureStrokeIncident}
+        />
       )}
     </Layout>
   );

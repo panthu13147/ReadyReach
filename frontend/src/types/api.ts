@@ -72,6 +72,11 @@ export interface ScenarioMeta {
   sim_start_utc: string;
 }
 
+export interface FloodPolygonMeta {
+  polygon_id: string;
+  label: string;
+}
+
 export interface AppConfigResponse {
   simulated: boolean;
   watermark: string;
@@ -83,6 +88,7 @@ export interface AppConfigResponse {
   scoring_summary: Record<string, unknown>;
   demo_origins: Record<string, OriginOption>;
   traffic_regimes: Record<string, TrafficRegimeInfo>;
+  flood_polygons?: FloodPolygonMeta[];
   scenarios: Record<string, ScenarioMeta>;
 }
 
@@ -432,6 +438,73 @@ export interface HospitalResponseResult {
   } | null;
   recommendation: RecommendationResponse;
   notice: string;
+}
+
+export type TrafficScenario = 'normal' | 'peak' | 'heavy';
+
+export interface SimulationStateView {
+  scenario_id: string;
+  seed: number;
+  sim_now: string;
+  traffic_scenario: TrafficScenario;
+  flood_active: boolean;
+  flood_polygon_ids: string[];
+  offline_mode: boolean;
+  reporting_delay_minutes: number;
+  routing_provider: string;
+  routing_fallback_active: boolean;
+  active_incidents_count: number;
+  simulated: boolean;
+  watermark: string;
+}
+
+export type SimulationEventType =
+  | 'SET_RESOURCE'
+  | 'SET_DIVERSION'
+  | 'TRIGGER_NO_RESPONSE'
+  | 'TOGGLE_FLOOD'
+  | 'SET_TRAFFIC'
+  | 'SET_OFFLINE'
+  | 'SET_REPORTING_DELAY'
+  | 'ADVANCE_CLOCK'
+  | 'SPAWN_SECOND_INCIDENT'
+  | 'SYNC_OFFLINE_QUEUE';
+
+export interface SyncConflict {
+  event_id: string;
+  event_type: string;
+  code: string;
+  message: string;
+}
+
+export interface SimulationEventResponse {
+  applied: boolean;
+  event_id: string;
+  simulation_state: SimulationStateView;
+  affected_incidents: string[];
+  events_created: Record<string, unknown>[];
+  details: {
+    applied_ids?: string[];
+    deduped_ids?: string[];
+    conflicts?: SyncConflict[];
+    [key: string]: unknown;
+  };
+}
+
+export interface SimulationResetResponse {
+  simulation_state: SimulationStateView;
+  hospitals_count: number;
+  incidents_count: number;
+  message: string;
+}
+
+export interface QueuedOfflineEvent {
+  event_id: string;
+  event_type: SimulationEventType;
+  payload: Record<string, unknown>;
+  label: string;
+  queued_at: string;
+  base_observed_at?: string | null;
 }
 
 export interface WsEventMessage {

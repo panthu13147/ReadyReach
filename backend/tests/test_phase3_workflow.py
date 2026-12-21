@@ -198,10 +198,20 @@ def test_websocket_broadcasts_for_hospital_workflow_events(client):
         )
         assert ws.receive_json()["type"] == "hospital_updated"
 
-        client.post(
+        # READY cannot transition directly to DECLINED -> 409 conflict.
+        bad_decl = client.post(
             f"/api/incidents/{inc_id}/hospital-response",
             json={"hospital_id": "H2", "status": "DECLINED"},
         )
-        decl = ws.receive_json()
-        assert decl["payload"]["status"] == "DECLINED"
-        assert decl["payload"]["promoted_plan_change"]["new_plan_a"] == "H3"
+        assert bad_decl.status_code == 409
+        assert bad_decl.json()["error"]["code"] == "INVALID_PREALERT_TRANSITION"
+
+        # Post-READY unavailability uses diversion -> promotes H3 and broadcasts WS event.
+        client.post(
+            "/api/hospitals/H2/diversion",
+            json={"active": True, "reason": "Post-READY bay emergency (simulated)"},
+        )
+        div_evt = ws.receive_json()
+        assert div_evt["type"] == "hospital_updated"
+        assert div_evt["payload"]["diversion_active"] is True
+        assert div_evt["payload"]["promoted"][0]["new_plan_a"] == "H3"

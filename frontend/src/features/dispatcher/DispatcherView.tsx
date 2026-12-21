@@ -15,7 +15,8 @@ import { ExcludedPanel } from './ExcludedPanel';
 import { IncidentForm } from './IncidentForm';
 import { RecommendationCards } from './RecommendationCards';
 import { RecommendationDetailsPanel } from './RecommendationDetailsPanel';
-import { RoutePreviewMap } from './RoutePreviewMap';
+import { OperationsMap } from '../../components/map/OperationsMap';
+import type { TrafficScenario } from '../../types/api';
 
 interface DispatcherViewProps {
   config: AppConfigResponse;
@@ -24,6 +25,8 @@ interface DispatcherViewProps {
   detail: IncidentDetailResponse | null;
   loadingDetail: boolean;
   error: string | null;
+  trafficScenario?: TrafficScenario;
+  offlineMode?: boolean;
   onRetry: () => void;
   onSelectIncident: (incidentId: string) => void;
   onIncidentCreated: (detail: IncidentDetailResponse) => Promise<void>;
@@ -37,6 +40,8 @@ export function DispatcherView({
   detail,
   loadingDetail,
   error,
+  trafficScenario = 'normal',
+  offlineMode = false,
   onRetry,
   onSelectIncident,
   onIncidentCreated,
@@ -225,11 +230,14 @@ export function DispatcherView({
                 onRequestOverride={setOverrideTargetHid}
               />
 
-              <RoutePreviewMap
+              <OperationsMap
                 recommendation={rec}
                 hospitals={hospitals}
                 originLocation={originLocation}
                 selectedHospitalId={activeCandidate?.hospital_id ?? null}
+                trafficScenario={trafficScenario}
+                offlineMode={offlineMode}
+                heightClass="h-[290px]"
                 onSelectHospital={setSelectedCandidateId}
               />
 

@@ -111,7 +111,9 @@ def get_incident(incident_id: str, request: Request) -> dict:
         "prealerts": prealerts,
         "confirmations": ctx.repo.list_confirmations_for_incident(incident_id),
         "overrides": ctx.repo.list_overrides_for_incident(incident_id),
-        "timeline": ctx.repo.list_events(incident_id=incident_id, limit=200),
+        "timeline": ctx.repo.list_events(
+            incident_id=incident_id, limit=200, include_global=True
+        ),
         "recommendation": rec,
     }
 

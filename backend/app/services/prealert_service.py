@@ -12,6 +12,18 @@ from .matching_service import active_requirements_for_incident, evaluate_inciden
 from .routing_service import RouteProvider
 from .ws_manager import WebSocketManager
 
+ALLOWED_PREALERT_TRANSITIONS: dict[str, set[str]] = {
+    "NONE": {"RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    "SENT": {"RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    "RECEIVED": {"RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    "ACCEPTED": {"ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    "PREPARING": {"PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    # READY cannot transition directly to DECLINED or regress; use diversion or resource outage.
+    "READY": {"READY"},
+    "DECLINED": {"DECLINED"},
+    "TIMED_OUT": {"RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+}
+
 
 def build_handover_card(
     incident_id: str,
@@ -214,6 +226,26 @@ def record_hospital_response(
 
         prev_rec = evaluate_incident(repo, config, route_provider, scenarios_doc, incident_id)
         prev_pa = repo.get_prealert(incident_id, hospital_id)
+        current_status = (prev_pa["status"].upper() if prev_pa else "NONE")
+        target_status = status.upper()
+        if target_status not in ALLOWED_PREALERT_TRANSITIONS.get(current_status, set()):
+            if current_status == "READY":
+                msg = (
+                    f"Case {incident_id} at {hospital_id} is READY and cannot transition directly "
+                    f"to {target_status}. Trigger hospital diversion or report a required resource "
+                    "unavailable to re-evaluate and promote the next backup."
+                )
+            else:
+                msg = (
+                    f"Invalid pre-alert transition from {current_status} to {target_status} "
+                    f"for {incident_id} at {hospital_id}."
+                )
+            raise ApiError(
+                409,
+                "INVALID_PREALERT_TRANSITION",
+                msg,
+                {"from_status": current_status, "to_status": target_status},
+            )
         card = (
             dict(prev_pa["handover_card"])
             if prev_pa is not None

@@ -53,6 +53,7 @@ def get_config(request: Request) -> dict:
         "scoring_summary": dict(config.scoring),
         "demo_origins": dict(scenarios_doc["origins"]),
         "traffic_regimes": dict(scenarios_doc["traffic_regimes"]),
+        "flood_polygons": ctx.route_provider.get_available_flood_polygons(),
         "scenarios": {
             sid: {
                 "scenario_id": sid,

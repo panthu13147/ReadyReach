@@ -19,6 +19,10 @@ import type {
   RecommendationResponse,
   ResourceUpdatePayload,
   ResourceUpdateResponse,
+  SimulationEventResponse,
+  SimulationEventType,
+  SimulationResetResponse,
+  SimulationStateView,
 } from '../types/api';
 
 export class ApiClientError extends Error {
@@ -164,4 +168,23 @@ export const api = {
         body: JSON.stringify(payload),
       },
     ),
+  getSimulationState: () => request<SimulationStateView>('/api/simulation/state'),
+  resetSimulation: (scenarioId?: string, seed?: number) =>
+    request<SimulationResetResponse>('/api/simulation/reset', {
+      method: 'POST',
+      body: JSON.stringify({ scenario_id: scenarioId, seed }),
+    }),
+  sendSimulationEvent: (
+    eventType: SimulationEventType,
+    payload: Record<string, unknown> = {},
+    eventId?: string,
+  ) =>
+    request<SimulationEventResponse>('/api/simulation/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        event_type: eventType,
+        payload,
+        event_id: eventId,
+      }),
+    }),
 };

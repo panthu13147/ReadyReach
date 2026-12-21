@@ -337,13 +337,50 @@ def apply_simulation_event(
                 details = {"prealert_status": res["prealert"]["status"], "manual_phone_confirmation_required": True}
 
         elif event_type == "TOGGLE_FLOOD":
-            flood_active = bool(payload.get("active", not state["flood_active"]))
-            polygon_ids = payload.get("polygon_ids", state["flood_polygon_ids"])
+            current_ids = list(state.get("flood_polygon_ids") or [])
+            if "polygon_id" in payload:
+                pid = str(payload["polygon_id"])
+                available = {
+                    p["polygon_id"] for p in route_provider.get_available_flood_polygons()
+                }
+                if pid not in available:
+                    raise ApiError(
+                        422,
+                        "UNKNOWN_FLOOD_POLYGON",
+                        f"Unknown flood polygon_id '{pid}'. Available: {sorted(available)}",
+                    )
+                want_active = payload.get("active")
+                if want_active is None:
+                    want_active = pid not in current_ids
+                if want_active and pid not in current_ids:
+                    current_ids.append(pid)
+                elif not want_active and pid in current_ids:
+                    current_ids.remove(pid)
+                polygon_ids = current_ids
+                flood_active = len(polygon_ids) > 0
+            elif "polygon_ids" in payload:
+                polygon_ids = list(dict.fromkeys(str(p) for p in payload["polygon_ids"]))
+                flood_active = len(polygon_ids) > 0
+            else:
+                flood_active = bool(payload.get("active", not state["flood_active"]))
+                if flood_active:
+                    if current_ids:
+                        polygon_ids = current_ids
+                    else:
+                        first_id = route_provider.get_available_flood_polygons()[0]["polygon_id"]
+                        polygon_ids = [first_id]
+                else:
+                    polygon_ids = []
+
             state = {**state, "flood_active": flood_active, "flood_polygon_ids": polygon_ids}
             repo.save_sim_state(state)
             ev = repo.append_event(
                 evt_id, now_iso, "SIM_OPERATOR", "FLOOD_TOGGLED",
-                f"Flood polygon overlay set to {flood_active}",
+                (
+                    f"Active flood segments: {', '.join(polygon_ids)}"
+                    if flood_active
+                    else "All flood segments cleared"
+                ),
                 payload={"flood_active": flood_active, "polygon_ids": polygon_ids},
             )
             if ev:
@@ -432,33 +469,85 @@ def apply_simulation_event(
             queued = payload.get("events", [])
             applied_ids: list[str] = []
             deduped_ids: list[str] = []
+            conflicts: list[dict[str, Any]] = []
             for item in queued:
                 sub_id = item.get("event_id") or f"OFF-{uuid4().hex[:10]}"
                 if repo.has_event(sub_id):
                     deduped_ids.append(sub_id)
                     continue
-                sub = apply_simulation_event(
-                    repo,
-                    config,
-                    scenarios_doc,
-                    route_provider,
-                    ws,
-                    item["event_type"],
-                    item.get("payload", {}),
-                    event_id=sub_id,
-                )
-                if sub["applied"]:
-                    applied_ids.append(sub_id)
-                else:
-                    deduped_ids.append(sub_id)
+                sub_type = item.get("event_type", "")
+                sub_payload = item.get("payload", {})
+                base_obs_at = item.get("base_observed_at")
+                # Never silently overwrite newer backend resource observations during sync.
+                if base_obs_at and sub_type in {"SET_RESOURCE", "SET_DIVERSION"}:
+                    hid = sub_payload.get("hospital_id")
+                    rid = (
+                        "diversion_active"
+                        if sub_type == "SET_DIVERSION"
+                        else sub_payload.get("resource_id")
+                    )
+                    if hid and rid:
+                        existing_obs = repo.get_observations(hid).get(rid)
+                        if existing_obs is not None and parse_utc(
+                            existing_obs["observed_at"]
+                        ) > parse_utc(base_obs_at):
+                            conflicts.append(
+                                {
+                                    "event_id": sub_id,
+                                    "event_type": sub_type,
+                                    "code": "STALE_OFFLINE_CONFLICT",
+                                    "message": (
+                                        f"Skipped {sub_type} on {hid}.{rid}: backend has a newer "
+                                        f"observation ({existing_obs['observed_at']} > {base_obs_at})."
+                                    ),
+                                }
+                            )
+                            continue
+                try:
+                    sub = apply_simulation_event(
+                        repo,
+                        config,
+                        scenarios_doc,
+                        route_provider,
+                        ws,
+                        sub_type,
+                        sub_payload,
+                        event_id=sub_id,
+                    )
+                    if sub["applied"]:
+                        applied_ids.append(sub_id)
+                    else:
+                        deduped_ids.append(sub_id)
+                except (ApiError, KeyError, ValueError) as exc:
+                    err_code = exc.code if isinstance(exc, ApiError) else exc.__class__.__name__
+                    err_msg = exc.message if isinstance(exc, ApiError) else str(exc)
+                    conflicts.append(
+                        {
+                            "event_id": sub_id,
+                            "event_type": sub_type,
+                            "code": err_code,
+                            "message": err_msg,
+                        }
+                    )
             ev = repo.append_event(
                 evt_id, now_iso, "SIM_OPERATOR", "OFFLINE_QUEUE_SYNCED",
-                f"Synced offline queue: {len(applied_ids)} applied, {len(deduped_ids)} deduplicated",
-                payload={"applied_ids": applied_ids, "deduped_ids": deduped_ids},
+                (
+                    f"Synced offline queue: {len(applied_ids)} applied, "
+                    f"{len(deduped_ids)} deduplicated, {len(conflicts)} conflict(s)"
+                ),
+                payload={
+                    "applied_ids": applied_ids,
+                    "deduped_ids": deduped_ids,
+                    "conflicts": conflicts,
+                },
             )
             if ev:
                 created_events.append(ev)
-            details = {"applied_ids": applied_ids, "deduped_ids": deduped_ids}
+            details = {
+                "applied_ids": applied_ids,
+                "deduped_ids": deduped_ids,
+                "conflicts": conflicts,
+            }
 
         state_view = get_simulation_state_view(repo, route_provider)
 

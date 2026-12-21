@@ -2,7 +2,7 @@
   "metadata": {
     "simulated": true,
     "watermark": "SIMULATED",
-    "note": "Cached deterministic corridor routes and ETA matrices for DemoRouteProvider. Geometry is illustrative and not live traffic or flood data. Flood polygons use closed [lon, lat] GeoJSON rings around short corridor segments."
+    "note": "Cached deterministic corridor routes and ETA matrices for DemoRouteProvider. Geometry is illustrative and not live traffic or flood data. Flood polygons are small closed [lon, lat] GeoJSON rings around short road segments — never whole localities."
   },
   "origin_to_hospital_eta_minutes": {
     "ghatkopar_west_corridor": {
@@ -38,13 +38,17 @@
       {
         "type": "Feature",
         "properties": {
-          "polygon_id": "flood_ghatkopar_segment_1",
-          "label": "Short waterlogged segment — H2 primary corridor (SIMULATED)",
+          "polygon_id": "flood_kurla_segment",
+          "label": "Kurla short junction segment (SIMULATED)",
           "simulated": true,
-          "affected_origin_hospital_pairs": ["ghatkopar_west_corridor->H2"],
+          "affected_origin_hospital_pairs": [
+            "ghatkopar_west_corridor->H2",
+            "vikhroli_south_corridor->H2"
+          ],
           "affected_inter_hospital_pairs": ["H1->H2", "H2->H1"],
           "eta_penalty_minutes": {
             "ghatkopar_west_corridor->H2": 4.0,
+            "vikhroli_south_corridor->H2": 4.0,
             "H1->H2": 3.0,
             "H2->H1": 3.0
           }
@@ -58,6 +62,37 @@
               [72.9062, 19.0768],
               [72.9028, 19.0768],
               [72.9028, 19.0742]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "polygon_id": "flood_hindmata_segment",
+          "label": "Hindmata short road segment (SIMULATED)",
+          "simulated": true,
+          "affected_origin_hospital_pairs": [
+            "ghatkopar_west_corridor->H4",
+            "vikhroli_south_corridor->H4"
+          ],
+          "affected_inter_hospital_pairs": ["H2->H4", "H4->H2"],
+          "eta_penalty_minutes": {
+            "ghatkopar_west_corridor->H4": 5.0,
+            "vikhroli_south_corridor->H4": 5.0,
+            "H2->H4": 3.0,
+            "H4->H2": 3.0
+          }
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [72.9171, 19.0668],
+              [72.9206, 19.0668],
+              [72.9206, 19.0695],
+              [72.9171, 19.0695],
+              [72.9171, 19.0668]
             ]
           ]
         }
@@ -79,7 +114,7 @@
     },
     "ghatkopar_west_corridor->H4": {
       "normal": [[72.9092, 19.0862], [72.9165, 19.0785], [72.9190, 19.0685], [72.9195, 19.0510]],
-      "flood_avoid": [[72.9092, 19.0862], [72.9165, 19.0785], [72.9190, 19.0685], [72.9195, 19.0510]]
+      "flood_avoid": [[72.9092, 19.0862], [72.9235, 19.0800], [72.9260, 19.0660], [72.9240, 19.0565], [72.9195, 19.0510]]
     },
     "vikhroli_south_corridor->H1": {
       "normal": [[72.9140, 19.0910], [72.9147, 19.0919], [72.9154, 19.0928]],
@@ -95,7 +130,7 @@
     },
     "vikhroli_south_corridor->H4": {
       "normal": [[72.9140, 19.0910], [72.9178, 19.0780], [72.9195, 19.0510]],
-      "flood_avoid": [[72.9140, 19.0910], [72.9178, 19.0780], [72.9195, 19.0510]]
+      "flood_avoid": [[72.9140, 19.0910], [72.9238, 19.0805], [72.9262, 19.0650], [72.9195, 19.0510]]
     }
   }
 }

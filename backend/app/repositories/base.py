@@ -109,4 +109,5 @@ class StateRepository(ABC):
         incident_id: str | None = None,
         hospital_id: str | None = None,
         limit: int = 100,
+        include_global: bool = False,
     ) -> list[dict[str, Any]]: ...

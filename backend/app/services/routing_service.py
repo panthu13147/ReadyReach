@@ -75,6 +75,9 @@ class RouteProvider(ABC):
     ) -> RoutingMatrix: ...
 
     @abstractmethod
+    def get_available_flood_polygons(self) -> list[dict[str, str]]: ...
+
+    @abstractmethod
     def get_active_flood_polygons(
         self,
         flood_active: bool,
@@ -95,6 +98,15 @@ class DemoRouteProvider(RouteProvider):
             scenarios_doc.get("flood_extra_plus_uncertainty_minutes", 2.0)
         )
 
+    def get_available_flood_polygons(self) -> list[dict[str, str]]:
+        return [
+            {
+                "polygon_id": feat["properties"]["polygon_id"],
+                "label": str(feat["properties"].get("label", feat["properties"]["polygon_id"])),
+            }
+            for feat in self._cache["flood_polygons"]["features"]
+        ]
+
     def get_active_flood_polygons(
         self,
         flood_active: bool,
@@ -102,11 +114,17 @@ class DemoRouteProvider(RouteProvider):
     ) -> dict[str, Any]:
         if not flood_active:
             return {"type": "FeatureCollection", "features": []}
-        allowed = set(flood_polygon_ids) if flood_polygon_ids else None
+        if flood_polygon_ids:
+            allowed = set(flood_polygon_ids)
+        else:
+            # Default unspecified flood toggle to the first primary corridor polygon
+            # so enabling flooding activates a single short segment rather than all zones.
+            first_id = self._cache["flood_polygons"]["features"][0]["properties"]["polygon_id"]
+            allowed = {first_id}
         features = [
             feat
             for feat in self._cache["flood_polygons"]["features"]
-            if allowed is None or feat["properties"]["polygon_id"] in allowed
+            if feat["properties"]["polygon_id"] in allowed
         ]
         return {"type": "FeatureCollection", "features": features}
 
@@ -217,6 +235,9 @@ class GraphHopperRouteProvider(RouteProvider):
         self._fallback = fallback
         self._timeout = timeout_seconds
         self._client = client
+
+    def get_available_flood_polygons(self) -> list[dict[str, str]]:
+        return self._fallback.get_available_flood_polygons()
 
     def get_active_flood_polygons(
         self,

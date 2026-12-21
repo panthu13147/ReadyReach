@@ -178,6 +178,13 @@ def update_resource(
                 "simulated": True,
             }
 
+        before = {
+            inc["incident_id"]: evaluate_incident(
+                repo, config, route_provider, scenarios_doc, inc["incident_id"]
+            )
+            for inc in repo.list_incidents()
+        }
+
         now = parse_utc(sim_state["sim_now"])
         delay = int(sim_state.get("reporting_delay_minutes", 0))
         observed_at = format_utc(now - timedelta(minutes=delay))
@@ -202,9 +209,46 @@ def update_resource(
         )
 
         reevaluated: list[str] = []
-        for inc in repo.list_incidents():
-            evaluate_incident(repo, config, route_provider, scenarios_doc, inc["incident_id"])
-            reevaluated.append(inc["incident_id"])
+        for inc_id, prev_rec in before.items():
+            new_rec = evaluate_incident(repo, config, route_provider, scenarios_doc, inc_id)
+            reevaluated.append(inc_id)
+            prev_a = prev_rec["plan_a"]["hospital_id"] if prev_rec["plan_a"] else None
+            prev_b = prev_rec["plan_b"]["hospital_id"] if prev_rec["plan_b"] else None
+            new_a = new_rec["plan_a"]["hospital_id"] if new_rec["plan_a"] else None
+            new_b = new_rec["plan_b"]["hospital_id"] if new_rec["plan_b"] else None
+            if prev_a == hospital_id and new_a == prev_b and new_a is not None:
+                inc_row = repo.get_incident(inc_id)
+                if inc_row is not None and repo.get_prealert(inc_id, new_a) is None:
+                    repo.upsert_prealert(
+                        {
+                            "incident_id": inc_id,
+                            "hospital_id": new_a,
+                            "status": "SENT",
+                            "updated_at": sim_state["sim_now"],
+                            "preparation_started_at": None,
+                            "initial_remaining_minutes": None,
+                            "confirmed_remaining_minutes": None,
+                            "handover_card": dict(inc_row["handover_card"]),
+                        }
+                    )
+                repo.append_event(
+                    event_id=f"PROMO-{uuid4().hex[:10]}",
+                    sim_now=sim_state["sim_now"],
+                    actor_role="SYSTEM",
+                    event_type="PLAN_B_PROMOTED",
+                    summary=(
+                        f"Promoted Plan B ({new_a}) to Plan A for {inc_id} after "
+                        f"{hospital_id} updated {resource_id}={clean_val}; handover card preserved."
+                    ),
+                    incident_id=inc_id,
+                    hospital_id=new_a,
+                    payload={
+                        "previous_plan_a": hospital_id,
+                        "new_plan_a": new_a,
+                        "new_plan_b": new_b,
+                        "reason": f"{resource_id}={clean_val}",
+                    },
+                )
 
         hview = build_hospital_view(repo, config, hospital_id)
         res_view = next(r for r in hview["resources"] if r["resource_id"] == resource_id)
@@ -291,6 +335,7 @@ def set_diversion(
             new_a = new_rec["plan_a"]["hospital_id"] if new_rec["plan_a"] else None
             new_b = new_rec["plan_b"]["hospital_id"] if new_rec["plan_b"] else None
             if prev_a != new_a or prev_b != new_b:
+                was_promoted = prev_a == hospital_id and new_a == prev_b
                 promoted.append(
                     {
                         "incident_id": inc_id,
@@ -298,10 +343,45 @@ def set_diversion(
                         "previous_plan_b": prev_b,
                         "new_plan_a": new_a,
                         "new_plan_b": new_b,
-                        "promoted_from_plan_b": prev_a == hospital_id and new_a == prev_b,
+                        "promoted_from_plan_b": was_promoted,
                         "handover_card_preserved": True,
                     }
                 )
+                if was_promoted and new_a is not None:
+                    inc_row = repo.get_incident(inc_id)
+                    if inc_row is not None and repo.get_prealert(inc_id, new_a) is None:
+                        repo.upsert_prealert(
+                            {
+                                "incident_id": inc_id,
+                                "hospital_id": new_a,
+                                "status": "SENT",
+                                "updated_at": sim_state["sim_now"],
+                                "preparation_started_at": None,
+                                "initial_remaining_minutes": None,
+                                "confirmed_remaining_minutes": None,
+                                "handover_card": dict(inc_row["handover_card"]),
+                            }
+                        )
+                    repo.append_event(
+                        event_id=f"PROMO-{uuid4().hex[:10]}",
+                        sim_now=sim_state["sim_now"],
+                        actor_role="SYSTEM",
+                        event_type="PLAN_B_PROMOTED",
+                        summary=(
+                            f"Promoted Plan B ({new_a}) to Plan A for {inc_id} after "
+                            f"{hospital_id} activated diversion"
+                            + (f" ({reason})" if reason else "")
+                            + "; handover card transferred intact."
+                        ),
+                        incident_id=inc_id,
+                        hospital_id=new_a,
+                        payload={
+                            "previous_plan_a": hospital_id,
+                            "new_plan_a": new_a,
+                            "new_plan_b": new_b,
+                            "reason": reason or "diversion_active=True",
+                        },
+                    )
 
         event = repo.append_event(
             event_id=evt_id,

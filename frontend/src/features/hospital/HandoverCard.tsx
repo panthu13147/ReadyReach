@@ -260,22 +260,38 @@ export function HandoverCard({
         )}
       </div>
 
+      {/* READY post-state operational guidance */}
+      {status === 'READY' && (
+        <div
+          data-testid="ready-lock-notice"
+          className="flex items-start gap-2 rounded-lg border border-emerald-500/35 bg-emerald-950/35 px-3 py-2 text-[11px] text-emerald-100"
+        >
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+          <span>
+            Case is <strong>READY</strong> — direct transition to <code>DECLINED</code> is blocked.
+            If this hospital can no longer receive the case, activate{' '}
+            <strong>Diversion</strong> or report the required resource unavailable in the Resource
+            Editor below to re-evaluate and promote the backup.
+          </span>
+        </div>
+      )}
+
       {/* Action controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#223047] pt-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
             onClick={() => onRespond(prealert.incident_id, 'RECEIVED')}
-            className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/20 disabled:opacity-50"
+            className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Mark Received
           </button>
           <button
             type="button"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
             onClick={() => onRespond(prealert.incident_id, 'ACCEPTED')}
-            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/45 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/45 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             Accept Case
@@ -284,20 +300,26 @@ export function HandoverCard({
             <input
               type="number"
               min={0}
+              disabled={status === 'READY' || status === 'DECLINED'}
               aria-label="Confirmed remaining prep minutes (optional)"
               placeholder="min"
               value={prepEstimateInput}
               onChange={(e) => setPrepEstimateInput(e.target.value)}
-              className="w-12 bg-transparent px-1.5 py-1 font-mono text-[10.5px] text-white placeholder:text-slate-500 focus:outline-none"
+              className="w-12 bg-transparent px-1.5 py-1 font-mono text-[10.5px] text-white placeholder:text-slate-500 focus:outline-none disabled:opacity-45"
             />
             <button
               type="button"
-              disabled={busyAction !== null || !validCustomPrep}
+              disabled={
+                busyAction !== null ||
+                !validCustomPrep ||
+                status === 'READY' ||
+                status === 'DECLINED'
+              }
               onClick={() => {
                 onRespond(prealert.incident_id, 'PREPARING', parsedCustomPrep);
                 setPrepEstimateInput('');
               }}
-              className="inline-flex items-center gap-1 rounded bg-[#d4a64a] px-2.5 py-1 text-[11px] font-semibold text-[#090f1a] transition hover:bg-[#e3b960] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded bg-[#d4a64a] px-2.5 py-1 text-[11px] font-semibold text-[#090f1a] transition hover:bg-[#e3b960] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Timer className="h-3 w-3" aria-hidden="true" />
               Preparing
@@ -305,9 +327,9 @@ export function HandoverCard({
           </div>
           <button
             type="button"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || status === 'DECLINED'}
             onClick={() => onRespond(prealert.incident_id, 'READY')}
-            className="rounded-md border border-emerald-400/60 bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            className="rounded-md border border-emerald-400/60 bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Mark Ready
           </button>
@@ -316,17 +338,23 @@ export function HandoverCard({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
             onClick={() => onRequestTimeout(prealert.incident_id)}
-            className="rounded-md border border-amber-500/45 bg-amber-500/12 px-2.5 py-1.5 text-[11px] font-medium text-amber-200 transition hover:bg-amber-500/22 disabled:opacity-50"
+            title={status === 'READY' ? 'READY cases cannot transition to TIMED_OUT' : undefined}
+            className="rounded-md border border-amber-500/45 bg-amber-500/12 px-2.5 py-1.5 text-[11px] font-medium text-amber-200 transition hover:bg-amber-500/22 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Timed Out
           </button>
           <button
             type="button"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
             onClick={() => onRequestDecline(prealert.incident_id)}
-            className="rounded-md border border-rose-500/45 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:opacity-50"
+            title={
+              status === 'READY'
+                ? 'Use Activate Diversion or report a required resource unavailable instead'
+                : undefined
+            }
+            className="rounded-md border border-rose-500/45 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Decline
           </button>

@@ -600,12 +600,16 @@ class SqliteRepository(StateRepository):
         incident_id: str | None = None,
         hospital_id: str | None = None,
         limit: int = 100,
+        include_global: bool = False,
     ) -> list[dict[str, Any]]:
         with self.lock:
             clauses: list[str] = []
             params: list[Any] = []
             if incident_id is not None:
-                clauses.append("incident_id = ?")
+                if include_global:
+                    clauses.append("(incident_id = ? OR incident_id IS NULL)")
+                else:
+                    clauses.append("incident_id = ?")
                 params.append(incident_id)
             if hospital_id is not None:
                 clauses.append("hospital_id = ?")

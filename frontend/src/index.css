@@ -63,3 +63,38 @@ body {
     linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
   background-size: 32px 32px;
 }
+
+/* Dark-navy styling for OpenStreetMap raster tiles only (keeps markers/routes vivid) */
+.leaflet-container {
+  background: #0b1322 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.ops-leaflet-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(190deg) brightness(86%) contrast(92%) saturate(60%);
+}
+
+.ops-leaflet-map .leaflet-control-attribution {
+  background: rgba(9, 15, 26, 0.85) !important;
+  color: #cbd5e1 !important;
+  font-size: 9.5px !important;
+}
+
+.ops-leaflet-map .leaflet-control-attribution a {
+  color: #f0ca75 !important;
+}
+
+.ops-leaflet-tooltip {
+  background: rgba(9, 15, 26, 0.94) !important;
+  border: 1px solid #2e405e !important;
+  color: #f8fafc !important;
+  border-radius: 5px !important;
+  padding: 2px 6px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+.ops-leaflet-tooltip::before {
+  display: none !important;
+}
