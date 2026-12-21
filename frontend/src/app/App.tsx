@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Building2, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingState } from '../components/EmptyErrorState';
 import { DispatcherView } from '../features/dispatcher/DispatcherView';
+import { HospitalConsoleView } from '../features/hospital/HospitalView';
 import { api } from '../services/api';
 import { LiveEventClient, type ConnectionMode } from '../services/ws';
 import type {
@@ -11,13 +12,20 @@ import type {
   IncidentDetailResponse,
   IncidentSummaryView,
 } from '../types/api';
-import { Layout, type WorkspaceTab } from './Layout';
+import { Layout, type DemoRole, type WorkspaceTab } from './Layout';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('dispatcher');
+  const [demoRole, setDemoRole] = useState<DemoRole>('dispatcher');
+  const [lastHospitalId, setLastHospitalId] = useState<string>('H1');
+
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
   const [hospitals, setHospitals] = useState<HospitalView[]>([]);
+  const [scopedHospital, setScopedHospital] = useState<HospitalView | null>(null);
+  const [hospitalLoading, setHospitalLoading] = useState(false);
+  const [hospitalError, setHospitalError] = useState<string | null>(null);
+
   const [incidents, setIncidents] = useState<IncidentSummaryView[]>([]);
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<IncidentDetailResponse | null>(null);
@@ -31,6 +39,28 @@ export function App() {
 
   const selectedIncidentRef = useRef<string | null>(null);
   selectedIncidentRef.current = selectedIncidentId;
+
+  const activeHospitalIdRef = useRef<string | null>(null);
+  activeHospitalIdRef.current = demoRole !== 'dispatcher' ? demoRole : null;
+
+  const hospitalIds = useMemo(() => hospitals.map((h) => h.hospital_id), [hospitals]);
+
+  const fetchScopedHospital = useCallback(async (hospitalId: string, silent = false) => {
+    if (!silent) setHospitalLoading(true);
+    setHospitalError(null);
+    try {
+      const hView = await api.getHospital(hospitalId);
+      setScopedHospital(hView);
+      setBackendReachable(true);
+    } catch (err) {
+      setHospitalError(
+        err instanceof Error ? err.message : `Unable to fetch Hospital ${hospitalId}.`,
+      );
+      setBackendReachable(false);
+    } finally {
+      if (!silent) setHospitalLoading(false);
+    }
+  }, []);
 
   const fetchDetail = useCallback(async (incidentId: string, silent = false) => {
     if (!silent) setDetailLoading(true);
@@ -47,36 +77,44 @@ export function App() {
     }
   }, []);
 
-  const refreshLive = useCallback(async (silent = true) => {
-    try {
-      const [nextHealth, hospRes, incRes] = await Promise.all([
-        api.getHealth(),
-        api.listHospitals(),
-        api.listIncidents(),
-      ]);
-      setHealth(nextHealth);
-      setHospitals(hospRes.hospitals);
-      setIncidents(incRes.incidents);
-      setBackendReachable(true);
+  const refreshLive = useCallback(
+    async (silent = true) => {
+      try {
+        const [nextHealth, hospRes, incRes] = await Promise.all([
+          api.getHealth(),
+          api.listHospitals(),
+          api.listIncidents(),
+        ]);
+        setHealth(nextHealth);
+        setHospitals(hospRes.hospitals);
+        setIncidents(incRes.incidents);
+        setBackendReachable(true);
 
-      const currentId = selectedIncidentRef.current;
-      if (currentId && incRes.incidents.some((i) => i.incident_id === currentId)) {
-        await fetchDetail(currentId, silent);
-      } else if (!currentId && incRes.incidents.length > 0) {
-        const firstId = incRes.incidents[0].incident_id;
-        setSelectedIncidentId(firstId);
-        await fetchDetail(firstId, silent);
-      } else if (currentId && !incRes.incidents.some((i) => i.incident_id === currentId)) {
-        setSelectedIncidentId(null);
-        setDetail(null);
+        const currentId = selectedIncidentRef.current;
+        if (currentId && incRes.incidents.some((i) => i.incident_id === currentId)) {
+          await fetchDetail(currentId, silent);
+        } else if (!currentId && incRes.incidents.length > 0) {
+          const firstId = incRes.incidents[0].incident_id;
+          setSelectedIncidentId(firstId);
+          await fetchDetail(firstId, silent);
+        } else if (currentId && !incRes.incidents.some((i) => i.incident_id === currentId)) {
+          setSelectedIncidentId(null);
+          setDetail(null);
+        }
+
+        const activeHid = activeHospitalIdRef.current;
+        if (activeHid) {
+          await fetchScopedHospital(activeHid, silent);
+        }
+      } catch (err) {
+        setBackendReachable(false);
+        if (!silent) {
+          setBootError(err instanceof Error ? err.message : 'Failed to connect to backend.');
+        }
       }
-    } catch (err) {
-      setBackendReachable(false);
-      if (!silent) {
-        setBootError(err instanceof Error ? err.message : 'Failed to connect to backend.');
-      }
-    }
-  }, [fetchDetail]);
+    },
+    [fetchDetail, fetchScopedHospital],
+  );
 
   const bootstrap = useCallback(async () => {
     setBootLoading(true);
@@ -102,12 +140,17 @@ export function App() {
         setSelectedIncidentId(null);
         setDetail(null);
       }
+      if (hospRes.hospitals.length > 0) {
+        setLastHospitalId((prev) =>
+          hospRes.hospitals.some((h) => h.hospital_id === prev)
+            ? prev
+            : hospRes.hospitals[0].hospital_id,
+        );
+      }
     } catch (err) {
       setBackendReachable(false);
       setBootError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the ReadyReach FastAPI backend.',
+        err instanceof Error ? err.message : 'Could not reach the ReadyReach FastAPI backend.',
       );
     } finally {
       setBootLoading(false);
@@ -138,6 +181,31 @@ export function App() {
     };
   }, [refreshLive]);
 
+  const handleRoleChange = (nextRole: DemoRole) => {
+    setDemoRole(nextRole);
+    if (nextRole === 'dispatcher') {
+      setActiveTab('dispatcher');
+      setScopedHospital(null);
+    } else {
+      setLastHospitalId(nextRole);
+      setActiveTab('hospital');
+      setScopedHospital(null);
+      void fetchScopedHospital(nextRole, false);
+    }
+  };
+
+  const handleTabChange = (tab: WorkspaceTab) => {
+    setActiveTab(tab);
+    if (tab === 'hospital' && demoRole === 'dispatcher') {
+      const target = lastHospitalId || hospitalIds[0] || 'H1';
+      setDemoRole(target);
+      setScopedHospital(null);
+      void fetchScopedHospital(target, false);
+    } else if (tab === 'dispatcher' && demoRole !== 'dispatcher') {
+      setDemoRole('dispatcher');
+    }
+  };
+
   const handleSelectIncident = (incidentId: string) => {
     setSelectedIncidentId(incidentId);
     void fetchDetail(incidentId, false);
@@ -152,7 +220,10 @@ export function App() {
   return (
     <Layout
       activeTab={activeTab}
-      onTabChange={setActiveTab}
+      onTabChange={handleTabChange}
+      demoRole={demoRole}
+      hospitalIds={hospitalIds}
+      onRoleChange={handleRoleChange}
       health={health}
       connectionMode={connectionMode}
       backendReachable={backendReachable}
@@ -164,8 +235,7 @@ export function App() {
           <ErrorState
             title="Unable to initialize ReadyReach Console"
             message={
-              bootError ??
-              'Start the FastAPI backend at http://127.0.0.1:8000 and retry.'
+              bootError ?? 'Start the FastAPI backend at http://127.0.0.1:8000 and retry.'
             }
             onRetry={() => void bootstrap()}
           />
@@ -187,18 +257,19 @@ export function App() {
           onRefreshAll={() => refreshLive(true)}
         />
       ) : activeTab === 'hospital' ? (
-        <div className="mx-auto max-w-2xl py-10">
-          <EmptyState
-            title="Hospital Console — Scheduled for Phase 3"
-            description="Incoming case queue, structured handover card, Accept/Decline/PREPARING/READY workflow, resource editor, and stale confirmation inbox will be implemented in Phase 3."
-            action={
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#2e405e] bg-[#131c2e] px-3 py-1.5 text-xs text-slate-300">
-                <Building2 className="h-3.5 w-3.5 text-[#f0ca75]" aria-hidden="true" />
-                Backend hospital APIs are live and ready
-              </span>
-            }
-          />
-        </div>
+        <HospitalConsoleView
+          config={config}
+          hospitalId={demoRole !== 'dispatcher' ? demoRole : lastHospitalId}
+          hospital={scopedHospital}
+          loading={hospitalLoading}
+          error={hospitalError}
+          simNow={health?.sim_now ?? null}
+          onRetry={() => {
+            const target = demoRole !== 'dispatcher' ? demoRole : lastHospitalId;
+            void fetchScopedHospital(target, false);
+          }}
+          onStateMutated={() => refreshLive(true)}
+        />
       ) : (
         <div className="mx-auto max-w-2xl py-10">
           <EmptyState

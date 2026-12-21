@@ -352,6 +352,88 @@ export interface PreAlertCreateResponse {
   notice: string;
 }
 
+export type PreAlertActionStatus =
+  | 'RECEIVED'
+  | 'ACCEPTED'
+  | 'PREPARING'
+  | 'READY'
+  | 'DECLINED'
+  | 'TIMED_OUT';
+
+export type ConfirmationOutcome =
+  | 'CONFIRM_AVAILABLE'
+  | 'REPORT_UNAVAILABLE'
+  | 'NO_RESPONSE_TIMEOUT';
+
+export interface ResourceUpdatePayload {
+  value: boolean | number;
+  source_tier?: SourceTier;
+  source?: string;
+  note?: string;
+  event_id?: string;
+}
+
+export interface ResourceUpdateResponse {
+  applied: boolean;
+  event_id: string;
+  hospital_id: string;
+  resource: ResourceView;
+  reevaluated_incidents: string[];
+  simulated: boolean;
+}
+
+export interface DiversionResponse {
+  applied: boolean;
+  event_id: string;
+  hospital_id: string;
+  diversion_active: boolean;
+  promoted_incidents: Record<string, unknown>[];
+  simulated: boolean;
+}
+
+export interface ConfirmationRespondPayload {
+  outcome: ConfirmationOutcome;
+  value?: boolean | number;
+  note?: string;
+  source_tier?: SourceTier;
+  source?: string;
+}
+
+export interface ConfirmationRespondResponse {
+  applied: boolean;
+  event_id: string;
+  confirmation: ConfirmationRequestView;
+  updated_resource: ResourceView | null;
+  reevaluated_incidents: string[];
+  manual_phone_confirmation_required: boolean;
+  simulated: boolean;
+}
+
+export interface HospitalResponsePayload {
+  hospital_id: string;
+  status: PreAlertActionStatus;
+  confirmed_remaining_minutes?: number | null;
+  note?: string;
+  actor_role?: string;
+}
+
+export interface HospitalResponseResult {
+  applied: boolean;
+  event_id: string;
+  prealert: PreAlertSummaryView;
+  commitment_status: string | null;
+  promoted_plan_change: {
+    previous_plan_a: string | null;
+    previous_plan_b: string | null;
+    new_plan_a: string | null;
+    new_plan_b: string | null;
+    promoted_from_plan_b: boolean;
+    handover_card_preserved: boolean;
+  } | null;
+  recommendation: RecommendationResponse;
+  notice: string;
+}
+
 export interface WsEventMessage {
   type:
     | 'pong'

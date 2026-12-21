@@ -318,6 +318,24 @@ def record_hospital_response(
                         "handover_card": card,
                     }
                 )
+                repo.append_event(
+                    event_id=f"PROMO-{uuid4().hex[:10]}",
+                    sim_now=now_iso,
+                    actor_role="SYSTEM",
+                    event_type="PLAN_B_PROMOTED",
+                    summary=(
+                        f"Promoted Plan B ({new_a}) to Plan A for {incident_id} after "
+                        f"{hospital_id} responded {status}; handover card transferred intact."
+                    ),
+                    incident_id=incident_id,
+                    hospital_id=new_a,
+                    payload={
+                        "previous_plan_a": hospital_id,
+                        "new_plan_a": new_a,
+                        "new_plan_b": new_b,
+                        "handover_card_preserved": True,
+                    },
+                )
 
         event = repo.append_event(
             event_id=evt_id,

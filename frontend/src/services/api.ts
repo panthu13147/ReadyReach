@@ -1,16 +1,24 @@
 import type {
   ApiErrorEnvelope,
   AppConfigResponse,
+  ConfirmationRespondPayload,
+  ConfirmationRespondResponse,
   CreateIncidentPayload,
   CreateIncidentResponse,
+  DiversionResponse,
   HealthResponse,
+  HospitalResponsePayload,
+  HospitalResponseResult,
   HospitalsListResponse,
+  HospitalView,
   IncidentDetailResponse,
   IncidentsListResponse,
   OverridePayload,
   OverrideResponse,
   PreAlertCreateResponse,
   RecommendationResponse,
+  ResourceUpdatePayload,
+  ResourceUpdateResponse,
 } from '../types/api';
 
 export class ApiClientError extends Error {
@@ -77,6 +85,40 @@ export const api = {
   getHealth: () => request<HealthResponse>('/api/health'),
   getConfig: () => request<AppConfigResponse>('/api/config'),
   listHospitals: () => request<HospitalsListResponse>('/api/hospitals'),
+  getHospital: (hospitalId: string) =>
+    request<HospitalView>(`/api/hospitals/${encodeURIComponent(hospitalId)}`),
+  updateHospitalResource: (
+    hospitalId: string,
+    resourceId: string,
+    payload: ResourceUpdatePayload,
+  ) =>
+    request<ResourceUpdateResponse>(
+      `/api/hospitals/${encodeURIComponent(hospitalId)}/resources/${encodeURIComponent(resourceId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    ),
+  setHospitalDiversion: (hospitalId: string, active: boolean, reason?: string) =>
+    request<DiversionResponse>(
+      `/api/hospitals/${encodeURIComponent(hospitalId)}/diversion`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ active, reason, source_tier: 'TIER_2' }),
+      },
+    ),
+  respondToConfirmation: (
+    hospitalId: string,
+    requestId: string,
+    payload: ConfirmationRespondPayload,
+  ) =>
+    request<ConfirmationRespondResponse>(
+      `/api/hospitals/${encodeURIComponent(hospitalId)}/confirmations/${encodeURIComponent(requestId)}/respond`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
   listIncidents: () => request<IncidentsListResponse>('/api/incidents'),
   createIncident: (payload: CreateIncidentPayload) =>
     request<CreateIncidentResponse>('/api/incidents', {
@@ -114,4 +156,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  respondToIncidentPreAlert: (incidentId: string, payload: HospitalResponsePayload) =>
+    request<HospitalResponseResult>(
+      `/api/incidents/${encodeURIComponent(incidentId)}/hospital-response`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
 };

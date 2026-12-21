@@ -14,6 +14,7 @@ const TYPE_COLOR: Record<string, string> = {
   CONFIRMATION_RESPONDED: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
   MANUAL_OVERRIDE: 'text-[#f0ca75] bg-[#d4a64a]/15 border-[#d4a64a]/40',
   DIVERSION_UPDATED: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
+  PLAN_B_PROMOTED: 'text-[#f0ca75] bg-[#d4a64a]/15 border-[#d4a64a]/45',
 };
 
 export function EventTimeline({ events, overrides }: EventTimelineProps) {

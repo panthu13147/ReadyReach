@@ -7,6 +7,11 @@ const ACRONYMS = new Map<string, string>([
   ['rosc', 'ROSC'],
   ['lkw', 'LKW'],
   ['o', 'O'],
+  ['bp', 'BP'],
+  ['hr', 'HR'],
+  ['bpm', 'bpm'],
+  ['spo2', 'SpO₂'],
+  ['pct', '%'],
 ]);
 
 export function humanizeKey(raw: string): string {
