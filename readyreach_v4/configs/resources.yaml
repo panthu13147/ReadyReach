@@ -1,0 +1,135 @@
+# ReadyReach resource vocabulary.
+# Values and TTLs are prototype configuration, not clinical standards.
+static_capabilities:
+  emergency_resuscitation:
+    description: Facility has an emergency resuscitation area.
+  advanced_resuscitation_capability:
+    description: Facility has the relevant advanced resuscitation capability.
+  acute_cardiac_pathway:
+    description: Facility has an acute cardiac assessment and treatment pathway.
+  pci_service:
+    description: Facility provides a primary PCI pathway.
+  ct_24x7:
+    description: Facility advertises 24x7 CT capability.
+  acute_stroke_service:
+    description: Facility has an acute stroke assessment pathway.
+  neuro_intervention:
+    description: Facility has neuro-interventional capability.
+  trauma_resuscitation:
+    description: Facility has a trauma resuscitation pathway.
+  emergency_surgical_pathway:
+    description: Facility has emergency surgical capability.
+  emergency_ot:
+    description: Facility has emergency operating theatre capability.
+  blood_bank:
+    description: Facility has blood bank access.
+  emergency_obstetric_service:
+    description: Facility has emergency obstetric services.
+  emergency_operative_delivery:
+    description: Facility has emergency operative delivery capability.
+  paediatric_emergency_capability:
+    description: Facility has paediatric emergency services.
+  paediatric_resuscitation:
+    description: Facility has paediatric resuscitation capability.
+  critical_care:
+    description: Facility has critical care capability.
+  picu:
+    description: Facility has paediatric intensive care capability.
+
+# kind: flag | consumable | serial
+# value_type: boolean | count
+# TTLs and service times are configurable simulation assumptions.
+resources:
+  diversion_active:
+    value_type: boolean
+    kind: flag
+    available_boolean_value: false
+    default_ttl_minutes: 10
+    description: Hospital-wide diversion status.
+  cardiac_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Acute cardiac team availability.
+  interventional_cardiologist_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Interventional cardiologist availability.
+  cath_lab_operational:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Operational cath lab status.
+  resuscitation_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 15
+    description: Resuscitation team availability.
+  ct_scanner:
+    value_type: count
+    kind: serial
+    default_ttl_minutes: 30
+    default_service_minutes: 20
+    description: Number of operational CT scanners; inbound cases add queue workload.
+  stroke_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 30
+    description: Acute stroke assessment team availability.
+  neuro_intervention_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 30
+    description: Neuro-interventional team availability.
+  trauma_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Trauma team availability.
+  emergency_ot_operational:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 30
+    description: Emergency operating theatre operational status.
+  blood_bank_operational:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 60
+    description: Blood bank operational status.
+  o_neg_blood_units:
+    value_type: count
+    kind: consumable
+    default_ttl_minutes: 30
+    description: Reported O-negative blood units available.
+  obstetric_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Obstetric team availability.
+  paediatric_team_available:
+    value_type: boolean
+    kind: flag
+    default_ttl_minutes: 20
+    description: Paediatric emergency team availability.
+  icu_beds:
+    value_type: count
+    kind: consumable
+    default_ttl_minutes: 15
+    description: Reported available ICU beds.
+  ventilators:
+    value_type: count
+    kind: consumable
+    default_ttl_minutes: 15
+    description: Reported available ventilators.
+  picu_beds:
+    value_type: count
+    kind: consumable
+    default_ttl_minutes: 15
+    description: Reported available PICU beds.
+  emergency_ot_slots:
+    value_type: count
+    kind: serial
+    default_ttl_minutes: 30
+    default_service_minutes: 60
+    description: Number of operational emergency theatres; inbound operative cases add queue workload.

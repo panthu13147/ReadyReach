@@ -1,0 +1,181 @@
+# Illustrative engineering pathways only. Must be reviewed by emergency physicians
+# and local ambulance medical directors before any real-world use.
+pathways:
+  STROKE:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - ct_24x7
+      - acute_stroke_service
+    required_live:
+      - ct_scanner
+      - stroke_team_available
+    intake_flags:
+      large_vessel_occlusion_suspected: false
+      neuro_intervention_selected: false
+    conditional_requirements:
+      - type: static
+        key: neuro_intervention
+        when_flag: neuro_intervention_selected
+      - type: live
+        key: neuro_intervention_available
+        when_flag: neuro_intervention_selected
+    prep_minutes_default: 10
+    stale_resource_eta_tolerance_minutes: 12
+
+  STEMI:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - acute_cardiac_pathway
+    required_live:
+      - cardiac_team_available
+    intake_flags:
+      primary_pci_selected: false
+    conditional_requirements:
+      - type: static
+        key: pci_service
+        when_flag: primary_pci_selected
+      - type: live
+        key: cath_lab_operational
+        when_flag: primary_pci_selected
+      - type: live
+        key: interventional_cardiologist_available
+        when_flag: primary_pci_selected
+    prep_minutes_default: 12
+    stale_resource_eta_tolerance_minutes: 12
+
+  CARDIAC_ARREST:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - advanced_resuscitation_capability
+    required_live:
+      - resuscitation_team_available
+    intake_flags:
+      post_rosc: false
+      critical_care_required: false
+    conditional_requirements:
+      - type: static
+        key: critical_care
+        when_flag: critical_care_required
+      - type: live
+        key: icu_beds
+        when_flag: critical_care_required
+      - type: live
+        key: ventilators
+        when_flag: critical_care_required
+    prep_minutes_default: 5
+    stale_resource_eta_tolerance_minutes: 8
+
+  TRAUMA:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - trauma_resuscitation
+      - emergency_surgical_pathway
+    required_live:
+      - trauma_team_available
+    intake_flags:
+      operative_intervention_required: false
+      blood_support_required: false
+      critical_care_required: false
+    conditional_requirements:
+      - type: static
+        key: emergency_ot
+        when_flag: operative_intervention_required
+      - type: live
+        key: emergency_ot_operational
+        when_flag: operative_intervention_required
+      - type: static
+        key: blood_bank
+        when_flag: blood_support_required
+      - type: live
+        key: blood_bank_operational
+        when_flag: blood_support_required
+      - type: live
+        key: o_neg_blood_units
+        when_flag: blood_support_required
+      - type: static
+        key: critical_care
+        when_flag: critical_care_required
+      - type: live
+        key: icu_beds
+        when_flag: critical_care_required
+    prep_minutes_default: 12
+    stale_resource_eta_tolerance_minutes: 10
+
+  OBSTETRIC:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - emergency_obstetric_service
+    required_live:
+      - obstetric_team_available
+    intake_flags:
+      operative_delivery_required: false
+      blood_support_required: false
+    conditional_requirements:
+      - type: static
+        key: emergency_operative_delivery
+        when_flag: operative_delivery_required
+      - type: live
+        key: emergency_ot_operational
+        when_flag: operative_delivery_required
+      - type: static
+        key: blood_bank
+        when_flag: blood_support_required
+      - type: live
+        key: blood_bank_operational
+        when_flag: blood_support_required
+      - type: live
+        key: o_neg_blood_units
+        when_flag: blood_support_required
+    prep_minutes_default: 10
+    stale_resource_eta_tolerance_minutes: 10
+
+  PAEDIATRIC:
+    time_critical: true
+    required_static:
+      - emergency_resuscitation
+      - paediatric_emergency_capability
+      - paediatric_resuscitation
+    required_live:
+      - paediatric_team_available
+    intake_flags:
+      picu_required: false
+      ventilator_required: false
+    conditional_requirements:
+      - type: static
+        key: picu
+        when_flag: picu_required
+      - type: live
+        key: picu_beds
+        when_flag: picu_required
+      - type: live
+        key: ventilators
+        when_flag: ventilator_required
+    prep_minutes_default: 10
+    stale_resource_eta_tolerance_minutes: 10
+
+scoring:
+  # These are prototype tuning parameters, not measured clinical probabilities.
+  turnaround_minutes: 10
+  no_backup_redirect_minutes: 30
+  missing_observation_risk: 0.65
+  unknown_static_only_risk: 0.55
+  age_risk_floor: 0.02
+  age_risk_ceiling: 0.45
+  age_risk_ramp_ttl_multiplier: 8.0
+  source_tier_risk_adjustment:
+    TIER_1: 0.00
+    TIER_2: 0.02
+    TIER_3: 0.10
+    TIER_4: 0.05
+  scarce_consumable_risk_bump: 0.10
+  scarce_consumable_threshold: 1
+  prealert_timeout_risk: 0.30
+  reliability_min_observations: 10
+  reliability_prior_redirects: 1.0
+  reliability_prior_non_redirects: 9.0
+  reliability_combination: noisy_or

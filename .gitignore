@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Local Antigravity workspace prompts & markdown docs (kept local only)
+AGENTS.md
+ANTIGRAVITY_*.md
+readyreach_v4/README.md
+
+# Generated simulation/test outputs (regenerate via examples/ & tests/)
+readyreach_v4/outputs/
