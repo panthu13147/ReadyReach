@@ -22,6 +22,8 @@ import type {
   SimulationEventResponse,
   SimulationEventType,
   SimulationResetResponse,
+  SimulationRunDetail,
+  SimulationRunSummary,
   SimulationStateView,
 } from '../types/api';
 
@@ -187,4 +189,20 @@ export const api = {
         event_id: eventId,
       }),
     }),
+  runSimulationBatch: (payload: {
+    preset: 'quick_demo' | 'full_eval';
+    cases_per_seed?: number;
+    run_ablations?: boolean;
+    run_sweeps?: boolean;
+  }) =>
+    request<SimulationRunSummary>('/api/simulation/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  listSimulationResults: () =>
+    request<{ runs: SimulationRunSummary[]; simulated: boolean; label: string }>(
+      '/api/simulation/results',
+    ),
+  getSimulationResult: (runId: string) =>
+    request<SimulationRunDetail>(`/api/simulation/results/${encodeURIComponent(runId)}`),
 };

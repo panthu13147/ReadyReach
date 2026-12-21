@@ -16,7 +16,8 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",

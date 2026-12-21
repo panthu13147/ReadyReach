@@ -507,6 +507,79 @@ export interface QueuedOfflineEvent {
   base_observed_at?: string | null;
 }
 
+export interface SimulationRunSummary {
+  run_id: string;
+  preset: string;
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | string;
+  progress_pct: number;
+  stage: string;
+  total_held_out_cases: number;
+  eval_seeds_range: string;
+  generated_at: string;
+  label: string;
+}
+
+export interface StrategyMetricRow {
+  strategy: string;
+  n_cases: number;
+  n_seeds: number;
+  mean_t2t_min: number;
+  mean_t2t_ci_low: number;
+  mean_t2t_ci_high: number;
+  median_t2t_min: number;
+  p90_t2t_min: number;
+  redirections_per_100: number;
+  redirections_ci_low: number;
+  redirections_ci_high: number;
+  total_secondary_delay_min: number;
+  mean_secondary_delay_min: number;
+  pct_ready_at_arrival: number;
+  pct_fresh_at_dispatch: number;
+  no_eligible_rate_pct: number;
+  backup_rejected_count: number;
+  avg_serial_queue_min: number;
+}
+
+export interface RegimeMetricRow {
+  regime: string;
+  strategy: string;
+  n_cases: number;
+  mean_t2t_min: number;
+  p90_t2t_min: number;
+  redirections_per_100: number;
+  pct_ready_at_arrival: number;
+}
+
+export interface ArtifactLink {
+  filename: string;
+  url: string;
+}
+
+export interface SimulationRunDetail {
+  run_id: string;
+  status: string;
+  progress_pct: number;
+  stage: string;
+  simulated: boolean;
+  label: string;
+  summary?: {
+    preset: string;
+    train_seeds_range: string;
+    eval_seeds_range: string;
+    n_eval_seeds: number;
+    cases_per_seed: number;
+    total_held_out_cases: number;
+    bootstrap_resamples: number;
+    assumptions: string[];
+  };
+  metrics_by_strategy?: StrategyMetricRow[];
+  metrics_by_regime?: RegimeMetricRow[];
+  ablation_results?: StrategyMetricRow[];
+  sensitivity_results?: Record<string, string | number>[];
+  charts?: ArtifactLink[];
+  artifacts?: ArtifactLink[];
+}
+
 export interface WsEventMessage {
   type:
     | 'pong'

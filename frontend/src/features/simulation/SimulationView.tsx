@@ -2,12 +2,14 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   Ban,
+  BarChart3,
   Clock,
   CloudRain,
   PlusCircle,
   RefreshCcw,
   RotateCcw,
   ServerOff,
+  SlidersHorizontal,
   Timer,
   Upload,
   Wifi,
@@ -18,6 +20,7 @@ import { EmptyState, ErrorState } from '../../components/EmptyErrorState';
 import { OperationsMap } from '../../components/map/OperationsMap';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatMinutes, formatShortTime } from '../../services/format';
+import { SimResultsPanel } from './SimResultsPanel';
 import type {
   AppConfigResponse,
   HospitalView,
@@ -76,6 +79,7 @@ export function SimulationView({
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [confirmDivertActive, setConfirmDivertActive] = useState<boolean | null>(null);
   const [selectedMapHid, setSelectedMapHid] = useState<string | null>(null);
+  const [subTab, setSubTab] = useState<'controls' | 'results'>('controls');
 
   const run = async (
     label: string,
@@ -128,6 +132,33 @@ export function SimulationView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-0.5 rounded-lg border border-[#223047] bg-[#090f1a] p-0.5">
+            <button
+              type="button"
+              onClick={() => setSubTab('controls')}
+              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10.5px] font-medium transition ${
+                subTab === 'controls'
+                  ? 'bg-[#172236] text-[#f0ca75]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+              Controls &amp; Map
+            </button>
+            <button
+              type="button"
+              data-testid="sim-results-subtab"
+              onClick={() => setSubTab('results')}
+              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10.5px] font-medium transition ${
+                subTab === 'results'
+                  ? 'bg-[#172236] text-[#f0ca75]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <BarChart3 className="h-3 w-3" aria-hidden="true" />
+              Evaluation Results
+            </button>
+          </div>
           {isUsingCache && (
             <span className="rounded border border-amber-500/45 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
               CACHED DATA {cacheSavedAt ? `(${formatShortTime(cacheSavedAt)})` : ''}
@@ -158,6 +189,10 @@ export function SimulationView({
         />
       )}
 
+      {subTab === 'results' ? (
+        <SimResultsPanel />
+      ) : (
+      <>
       {/* Main 1366x768 side-by-side grid */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[430px_minmax(0,1fr)]">
         {/* Left: All 12 backend-connected operator controls */}
@@ -656,6 +691,8 @@ export function SimulationView({
           </section>
         </div>
       </div>
+      </>
+      )}
 
       {/* Confirm Reset */}
       <ConfirmDialog

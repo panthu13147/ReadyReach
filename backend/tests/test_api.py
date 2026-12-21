@@ -99,9 +99,17 @@ def test_offline_queue_dedup_and_phase5_honest_stub(client):
     assert sync.json()["details"]["deduped_ids"] == ["OFF-1"]
     assert sync.json()["simulation_state"]["flood_active"] is True
 
-    sim_run = client.post("/api/simulation/run", json={"preset": "quick_demo"})
-    assert sim_run.status_code == 501
-    assert sim_run.json()["error"]["code"] == "SIMULATOR_PHASE_5_PENDING"
+    sim_run = client.post(
+        "/api/simulation/run",
+        json={"preset": "quick_demo", "cases_per_seed": 2, "run_ablations": False, "run_sweeps": False},
+    )
+    assert sim_run.status_code == 202
+    assert sim_run.json()["label"] == "SIMULATED RESULTS"
+    assert sim_run.json()["run_id"].startswith("quick_demo_")
+
+    listing = client.get("/api/simulation/results")
+    assert listing.status_code == 200
+    assert any(r["run_id"] == sim_run.json()["run_id"] for r in listing.json()["runs"])
 
 
 def test_websocket_receives_live_event_broadcast(client):
