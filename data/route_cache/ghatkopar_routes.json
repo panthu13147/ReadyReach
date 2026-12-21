@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "simulated": true,
+    "watermark": "SIMULATED",
+    "note": "Cached deterministic corridor routes and ETA matrices for DemoRouteProvider. Geometry is illustrative and not live traffic or flood data. Flood polygons use closed [lon, lat] GeoJSON rings around short corridor segments."
+  },
+  "origin_to_hospital_eta_minutes": {
+    "ghatkopar_west_corridor": {
+      "H1": 7.0,
+      "H2": 17.0,
+      "H3": 18.0,
+      "H4": 27.0
+    },
+    "vikhroli_south_corridor": {
+      "H1": 5.0,
+      "H2": 16.0,
+      "H3": 15.0,
+      "H4": 26.0
+    }
+  },
+  "inter_hospital_eta_minutes": {
+    "H1->H2": 8.0,
+    "H1->H3": 11.0,
+    "H1->H4": 19.0,
+    "H2->H1": 8.0,
+    "H2->H3": 9.0,
+    "H2->H4": 11.0,
+    "H3->H1": 11.0,
+    "H3->H2": 9.0,
+    "H3->H4": 14.0,
+    "H4->H1": 19.0,
+    "H4->H2": 11.0,
+    "H4->H3": 14.0
+  },
+  "flood_polygons": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "polygon_id": "flood_ghatkopar_segment_1",
+          "label": "Short waterlogged segment — H2 primary corridor (SIMULATED)",
+          "simulated": true,
+          "affected_origin_hospital_pairs": ["ghatkopar_west_corridor->H2"],
+          "affected_inter_hospital_pairs": ["H1->H2", "H2->H1"],
+          "eta_penalty_minutes": {
+            "ghatkopar_west_corridor->H2": 4.0,
+            "H1->H2": 3.0,
+            "H2->H1": 3.0
+          }
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [72.9028, 19.0742],
+              [72.9062, 19.0742],
+              [72.9062, 19.0768],
+              [72.9028, 19.0768],
+              [72.9028, 19.0742]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "routes": {
+    "ghatkopar_west_corridor->H1": {
+      "normal": [[72.9092, 19.0862], [72.9114, 19.0885], [72.9135, 19.0908], [72.9154, 19.0928]],
+      "flood_avoid": [[72.9092, 19.0862], [72.9114, 19.0885], [72.9135, 19.0908], [72.9154, 19.0928]]
+    },
+    "ghatkopar_west_corridor->H2": {
+      "normal": [[72.9092, 19.0862], [72.9068, 19.0808], [72.9045, 19.0755], [72.9021, 19.0700], [72.8998, 19.0645]],
+      "flood_avoid": [[72.9092, 19.0862], [72.9138, 19.0815], [72.9125, 19.0740], [72.9075, 19.0680], [72.8998, 19.0645]]
+    },
+    "ghatkopar_west_corridor->H3": {
+      "normal": [[72.9092, 19.0862], [72.9085, 19.0965], [72.9098, 19.1060], [72.9112, 19.1155]],
+      "flood_avoid": [[72.9092, 19.0862], [72.9085, 19.0965], [72.9098, 19.1060], [72.9112, 19.1155]]
+    },
+    "ghatkopar_west_corridor->H4": {
+      "normal": [[72.9092, 19.0862], [72.9165, 19.0785], [72.9190, 19.0685], [72.9195, 19.0510]],
+      "flood_avoid": [[72.9092, 19.0862], [72.9165, 19.0785], [72.9190, 19.0685], [72.9195, 19.0510]]
+    },
+    "vikhroli_south_corridor->H1": {
+      "normal": [[72.9140, 19.0910], [72.9147, 19.0919], [72.9154, 19.0928]],
+      "flood_avoid": [[72.9140, 19.0910], [72.9147, 19.0919], [72.9154, 19.0928]]
+    },
+    "vikhroli_south_corridor->H2": {
+      "normal": [[72.9140, 19.0910], [72.9102, 19.0818], [72.9046, 19.0730], [72.8998, 19.0645]],
+      "flood_avoid": [[72.9140, 19.0910], [72.9155, 19.0805], [72.9102, 19.0702], [72.8998, 19.0645]]
+    },
+    "vikhroli_south_corridor->H3": {
+      "normal": [[72.9140, 19.0910], [72.9126, 19.1030], [72.9112, 19.1155]],
+      "flood_avoid": [[72.9140, 19.0910], [72.9126, 19.1030], [72.9112, 19.1155]]
+    },
+    "vikhroli_south_corridor->H4": {
+      "normal": [[72.9140, 19.0910], [72.9178, 19.0780], [72.9195, 19.0510]],
+      "flood_avoid": [[72.9140, 19.0910], [72.9178, 19.0780], [72.9195, 19.0510]]
+    }
+  }
+}

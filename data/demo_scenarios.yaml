@@ -1,0 +1,61 @@
+# Deterministic synthetic demo scenarios for ReadyReach Mumbai (SIMULATED).
+# Clock default: 2026-12-21T13:00:00Z (18:30 IST monsoon scenario).
+
+default_scenario: canonical_stroke_monsoon
+
+origins:
+  ghatkopar_west_corridor:
+    label: "Ghatkopar West Corridor (SIMULATED pin)"
+    lat: 19.0862
+    lon: 72.9092
+  vikhroli_south_corridor:
+    label: "Vikhroli South Corridor (SIMULATED pin)"
+    lat: 19.0910
+    lon: 72.9140
+
+traffic_regimes:
+  normal:
+    multiplier: 1.0
+    interval_minus_minutes: 1.0
+    interval_plus_minutes: 2.0
+    basis_label: "Simulated normal-traffic corridor variance"
+  peak:
+    multiplier: 1.2
+    interval_minus_minutes: 1.5
+    interval_plus_minutes: 4.0
+    basis_label: "Simulated peak-hour corridor variance"
+  heavy:
+    multiplier: 1.45
+    interval_minus_minutes: 2.0
+    interval_plus_minutes: 7.0
+    basis_label: "Simulated heavy-monsoon congestion variance"
+
+flood_extra_plus_uncertainty_minutes: 2.0
+
+scenarios:
+  canonical_stroke_monsoon:
+    title: "Suspected Stroke near Ghatkopar — 18:30 IST Monsoon (SIMULATED)"
+    description: "H1 (ETA 7m) has a 55-minute-old stale CT report; H2 (17m), H3 (18m), and H4 (27m) are freshly verified."
+    seed: 2026
+    sim_start_utc: "2026-12-21T13:00:00Z"
+    default_origin_id: ghatkopar_west_corridor
+    default_traffic: normal
+    default_flood_active: false
+    hospital_overrides: {}
+    seed_incident: null
+
+  icu_herding_pair:
+    title: "Simultaneous Critical-Care Herding Check (SIMULATED)"
+    description: "H1 has only 1 freshly verified ICU bed; acknowledging Incident 1 prevents Incident 2 from blindly selecting H1."
+    seed: 2027
+    sim_start_utc: "2026-12-21T13:00:00Z"
+    default_origin_id: vikhroli_south_corridor
+    default_traffic: normal
+    default_flood_active: false
+    hospital_overrides:
+      H1:
+        ct_scanner: { value: 1, source_tier: "TIER_2", source: "SIMULATED_HOSPITAL_PORTAL", age_minutes: 2 }
+        icu_beds: { value: 1, source_tier: "TIER_2", source: "SIMULATED_HOSPITAL_PORTAL", age_minutes: 2 }
+      H2:
+        icu_beds: { value: 2, source_tier: "TIER_2", source: "SIMULATED_HOSPITAL_PORTAL", age_minutes: 2 }
+    seed_incident: null

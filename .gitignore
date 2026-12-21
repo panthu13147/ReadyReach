@@ -22,3 +22,12 @@ readyreach_v4/README.md
 
 # Generated simulation/test outputs (regenerate via examples/ & tests/)
 readyreach_v4/outputs/
+simulator/outputs/
+
+# Runtime DB, frontend build & caches
+data/*.sqlite3
+data/*.sqlite3-*
+frontend/node_modules/
+frontend/dist/
+.ruff_cache/
+
