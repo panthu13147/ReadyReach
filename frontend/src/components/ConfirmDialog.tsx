@@ -55,28 +55,27 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070c]/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
       <form
         onSubmit={submit}
-        className="w-full max-w-lg rounded-xl border border-[#2e405e] bg-[#0f172a] shadow-2xl shadow-black/60"
+        className={`w-full max-w-lg border border-[#2c3c56] border-t-2 bg-[#0f1623] ${
+          tone === 'danger' ? 'border-t-[#df5e67]' : 'border-t-[#cfa048]'
+        }`}
       >
-        <div className="flex items-start justify-between border-b border-[#223047] px-5 py-4">
-          <div className="flex items-start gap-3">
-            <div
-              className={`mt-0.5 rounded-lg p-2 ${
-                tone === 'danger'
-                  ? 'bg-rose-500/15 text-rose-300'
-                  : 'bg-[#d4a64a]/15 text-[#f0ca75]'
+        <div className="flex items-start justify-between border-b border-[#1e2a3d] px-4 py-3.5">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                tone === 'danger' ? 'text-[#f0838b]' : 'text-[#e8c373]'
               }`}
-            >
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            </div>
+              aria-hidden="true"
+            />
             <div>
-              <h2 id="confirm-dialog-title" className="text-base font-semibold text-white">
+              <h2 id="confirm-dialog-title" className="text-sm font-semibold text-white">
                 {title}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-300">{description}</p>
@@ -85,20 +84,20 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-[3px] p-1 text-slate-400 transition hover:bg-[#1a2437] hover:text-white"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 px-5 py-4">
+        <div className="space-y-3 px-4 py-3.5">
           {children}
           {requireReason && (
             <div>
               <label
                 htmlFor="confirm-reason-input"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
+                className="mb-1 block text-[11px] font-medium text-slate-300"
               >
                 {reasonLabel}
               </label>
@@ -111,29 +110,29 @@ export function ConfirmDialog({
                   if (error) setError(null);
                 }}
                 placeholder={reasonPlaceholder}
-                className="w-full rounded-lg border border-[#2e405e] bg-[#090f1a] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#d4a64a] focus:outline-none focus:ring-1 focus:ring-[#d4a64a]"
+                className="ops-control w-full px-2.5 py-2 text-xs placeholder:text-slate-500"
               />
-              {error && <p className="mt-1.5 text-xs text-rose-300">{error}</p>}
+              {error && <p className="mt-1 text-[11px] text-[#f0838b]">{error}</p>}
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#223047] px-5 py-3">
+        <div className="flex items-center justify-end gap-2 border-t border-[#1e2a3d] bg-[#0b111b] px-4 py-2.5">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg border border-[#2e405e] bg-transparent px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-[3px] border border-[#2c3c56] bg-transparent px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1a2437] disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy}
-            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+            className={`rounded-[3px] px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
               tone === 'danger'
-                ? 'bg-rose-600 text-white hover:bg-rose-500'
-                : 'bg-[#d4a64a] text-[#090f1a] hover:bg-[#e2b85f]'
+                ? 'bg-[#c94a54] text-white hover:bg-[#d85963]'
+                : 'bg-[#cfa048] text-[#070b12] hover:bg-[#deb35d]'
             }`}
           >
             {busy ? 'Recording...' : confirmLabel}

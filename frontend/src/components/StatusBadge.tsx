@@ -1,25 +1,37 @@
+import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
 import type { FreshnessState } from '../types/api';
 
-const STYLES: Record<FreshnessState, { bg: string; dot: string; label: string }> = {
+const STYLES: Record<
+  FreshnessState,
+  { text: string; bg: string; border: string; label: string; Icon: typeof CheckCircle2 }
+> = {
   VERIFIED: {
-    bg: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/35',
-    dot: 'bg-emerald-400',
+    text: 'text-[#5cd6a6]',
+    bg: 'bg-[#34b887]/10',
+    border: 'border-[#34b887]/35',
     label: 'Verified',
+    Icon: CheckCircle2,
   },
   STALE: {
-    bg: 'bg-amber-500/14 text-amber-300 border-amber-500/40',
-    dot: 'bg-amber-400',
+    text: 'text-[#f0b95a]',
+    bg: 'bg-[#d99b38]/12',
+    border: 'border-[#d99b38]/40',
     label: 'Stale',
+    Icon: AlertTriangle,
   },
   UNKNOWN: {
-    bg: 'bg-amber-500/14 text-amber-200 border-amber-400/40',
-    dot: 'bg-amber-300',
+    text: 'text-[#e8c373]',
+    bg: 'bg-[#d99b38]/10',
+    border: 'border-[#d99b38]/35',
     label: 'Unknown',
+    Icon: HelpCircle,
   },
   UNAVAILABLE: {
-    bg: 'bg-rose-500/14 text-rose-300 border-rose-500/40',
-    dot: 'bg-rose-400',
+    text: 'text-[#f0838b]',
+    bg: 'bg-[#df5e67]/12',
+    border: 'border-[#df5e67]/40',
     label: 'Unavailable',
+    Icon: XCircle,
   },
 };
 
@@ -32,15 +44,15 @@ export function StatusBadge({
   label?: string;
   compact?: boolean;
 }) {
-  const style = STYLES[state];
+  const { text, bg, border, label: defaultLabel, Icon } = STYLES[state];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium tracking-wide uppercase ${
-        compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-      } ${style.bg}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-[3px] border font-mono font-medium tracking-[0.04em] uppercase whitespace-nowrap ${
+        compact ? 'px-1.5 py-[2px] text-[9.5px]' : 'px-2 py-0.5 text-[10.5px]'
+      } ${text} ${bg} ${border}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      {label ?? style.label}
+      <Icon className={compact ? 'h-2.5 w-2.5' : 'h-3 w-3'} aria-hidden="true" />
+      <span>{label ?? defaultLabel}</span>
     </span>
   );
 }

@@ -1,98 +1,173 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
-  --color-ops-bg: #090f1a;
-  --color-ops-surface: #0f172a;
-  --color-ops-card: #131c2e;
-  --color-ops-card-elevated: #172236;
-  --color-ops-border: #223047;
-  --color-ops-border-strong: #2e405e;
-  --color-ops-gold: #d4a64a;
-  --color-ops-gold-soft: #f0ca75;
+  /* Precision command-centre surface hierarchy (no neon, no muddy glow) */
+  --color-ops-canvas: #070b12;
+  --color-ops-base: #0b111b;
+  --color-ops-panel: #101724;
+  --color-ops-elevated: #151e2e;
+  --color-ops-hover: #1a2437;
+
+  --color-ops-line: #1e2a3d;
+  --color-ops-line-strong: #2c3c56;
+
+  /* Brand & semantic accents (restrained, high-contrast on dark navy) */
+  --color-ops-gold: #cfa048;
+  --color-ops-gold-bright: #e8c373;
+  --color-ops-ok: #34b887;
+  --color-ops-warn: #d99b38;
+  --color-ops-crit: #df5e67;
+  --color-ops-info: #569cd6;
 }
 
 :root {
   color-scheme: dark;
+  --ops-canvas: #070b12;
+  --ops-base: #0b111b;
+  --ops-panel: #101724;
+  --ops-elevated: #151e2e;
+  --ops-line: #1e2a3d;
+  --ops-line-strong: #2c3c56;
+  --ops-gold: #cfa048;
+  --ops-gold-bright: #e8c373;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
+  background-color: var(--ops-canvas);
 }
 
 body {
   font-family: var(--font-sans);
-  background:
-    radial-gradient(circle at 12% -10%, rgba(212, 166, 74, 0.08), transparent 36%),
-    radial-gradient(circle at 88% 0%, rgba(30, 58, 95, 0.35), transparent 42%),
-    #090f1a;
+  color: #e6ecf5;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbars for ops panels */
+/* Crisp keyboard focus ring for dispatch accessibility */
+:focus-visible {
+  outline: 2px solid #cfa048;
+  outline-offset: 1px;
+}
+
+/* Precision hairline surface helpers */
+.ops-section-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8496b0;
+}
+
+.ops-control {
+  background-color: #080d16;
+  border: 1px solid #26354d;
+  border-radius: 3px;
+  color: #e6ecf5;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ops-control:hover:not(:disabled) {
+  border-color: #364a6a;
+}
+
+.ops-control:focus {
+  border-color: #cfa048;
+  outline: none;
+}
+
+/* Subtle tactical scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1220;
+  background: #080d16;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #25344d;
-  border-radius: 4px;
+  background: #233147;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #364b6e;
+  background: #334663;
 }
 
-/* Simulated watermark diagonal grid for map placeholder */
+/* Map fallback tactical coordinate grid */
 .ops-map-grid {
-  background-color: #0b1322;
+  background-color: #080e18;
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(132, 150, 176, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(132, 150, 176, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Dark-navy styling for OpenStreetMap raster tiles only (keeps markers/routes vivid) */
+/* Desaturated midnight basemap styling for OpenStreetMap raster tiles */
 .leaflet-container {
-  background: #0b1322 !important;
+  background: #080e18 !important;
   font-family: var(--font-sans) !important;
 }
 
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
 .ops-leaflet-map .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(190deg) brightness(86%) contrast(92%) saturate(60%);
+  filter: invert(100%) hue-rotate(192deg) brightness(80%) contrast(96%) saturate(42%);
+}
+
+.ops-leaflet-map .leaflet-control-zoom {
+  border: 1px solid #26354d !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+
+.ops-leaflet-map .leaflet-control-zoom a {
+  background: #0b111b !important;
+  color: #cbd5e1 !important;
+  border-bottom-color: #1e2a3d !important;
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 24px !important;
+  font-size: 14px !important;
+}
+
+.ops-leaflet-map .leaflet-control-zoom a:hover {
+  background: #151e2e !important;
+  color: #e8c373 !important;
 }
 
 .ops-leaflet-map .leaflet-control-attribution {
-  background: rgba(9, 15, 26, 0.85) !important;
-  color: #cbd5e1 !important;
-  font-size: 9.5px !important;
+  background: rgba(7, 11, 18, 0.88) !important;
+  color: #94a3b8 !important;
+  font-size: 9px !important;
+  padding: 1px 5px !important;
 }
 
 .ops-leaflet-map .leaflet-control-attribution a {
-  color: #f0ca75 !important;
+  color: #e8c373 !important;
 }
 
 .ops-leaflet-tooltip {
-  background: rgba(9, 15, 26, 0.94) !important;
-  border: 1px solid #2e405e !important;
-  color: #f8fafc !important;
-  border-radius: 5px !important;
+  background: #090f1a !important;
+  border: 1px solid #2c3c56 !important;
+  color: #f1f5f9 !important;
+  border-radius: 3px !important;
   padding: 2px 6px !important;
   font-family: var(--font-mono) !important;
   font-size: 10px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
 }
 
 .ops-leaflet-tooltip::before {

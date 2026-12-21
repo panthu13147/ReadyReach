@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, ShieldCheck } from 'lucide-react';
+import { Building2, ShieldCheck, X } from 'lucide-react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorState, LoadingState } from '../../components/EmptyErrorState';
 import { api } from '../../services/api';
@@ -63,10 +63,12 @@ export function HospitalConsoleView({
     return <LoadingState label={`Loading scoped Hospital ${hospitalId} view...`} />;
   }
   if (error && !hospital) {
-    return <ErrorState title={`Could not load Hospital ${hospitalId}`} message={error} onRetry={onRetry} />;
+    return (
+      <ErrorState title={`Could not load Hospital ${hospitalId}`} message={error} onRetry={onRetry} />
+    );
   }
   if (!hospital) {
-    return <LoadingState label={`Select a hospital role to inspect incoming queue...`} />;
+    return <LoadingState label="Select a hospital role to inspect incoming queue..." />;
   }
 
   const activePrealert =
@@ -76,6 +78,9 @@ export function HospitalConsoleView({
     hospital.prep_minutes_by_pathway[pathwayId] ??
     config.pathways[pathwayId]?.prep_minutes_default ??
     10;
+  const isDiverting =
+    hospital.resources.find((r) => r.resource_id === 'diversion_active')?.value === true;
+  const pendingConfCount = hospital.pending_confirmations.filter((c) => c.status === 'PENDING').length;
 
   const handlePreAlertRespond = async (
     incidentId: string,
@@ -182,7 +187,7 @@ export function HospitalConsoleView({
           ? `Confirmed ${humanizeKey(req.resource_id)} available — observation timestamp refreshed.`
           : outcome === 'REPORT_UNAVAILABLE'
             ? `Reported ${humanizeKey(req.resource_id)} unavailable — ${res.reevaluated_incidents.length} incident(s) re-evaluated.`
-            : `No response recorded — stale status preserved. Manual phone confirmation required.`,
+            : 'No response recorded — stale status preserved. Manual phone confirmation required.',
       );
       await onStateMutated();
     } catch (err) {
@@ -193,25 +198,37 @@ export function HospitalConsoleView({
   };
 
   return (
-    <div className="space-y-3" data-testid="hospital-console-view">
-      {/* Scoped simulated role banner */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4a64a]/35 bg-[#131c2e]/90 px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-lg border border-[#d4a64a]/40 bg-[#d4a64a]/12 p-1.5 text-[#f0ca75]">
-            <Building2 className="h-4 w-4" aria-hidden="true" />
+    <div className="space-y-2.5" data-testid="hospital-console-view">
+      {/* Facility Status Header Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-[#1e2a3d] bg-[#0b111b] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-[#cfa048]" aria-hidden="true" />
+            <div>
+              <h2 className="text-[13px] font-semibold text-white">{hospital.display_name}</h2>
+              <p className="text-[10.5px] text-slate-400">
+                Emergency Department Coordination Desk &bull; Scoped to {hospital.hospital_id}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-sm font-bold text-white">
-              {hospital.display_name}
-            </h2>
-            <p className="text-[11px] text-slate-400">
-              Scoped Hospital Desk &mdash; showing only {hospital.hospital_id}&rsquo;s incoming queue,
-              confirmations, and resources.
-            </p>
+
+          <div className="hidden h-6 w-px bg-[#1e2a3d] md:block" aria-hidden="true" />
+
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tabular-nums">
+            <span className={isDiverting ? 'font-semibold text-[#f0838b]' : 'text-[#5cd6a6]'}>
+              {isDiverting ? '■ DIVERTING' : '● OPEN'}
+            </span>
+            <span className="text-slate-400">
+              Queue: <strong className="text-white">{hospital.incoming_prealerts.length}</strong>
+            </span>
+            <span className={pendingConfCount > 0 ? 'text-[#f0b95a]' : 'text-slate-400'}>
+              Confirmations: <strong>{pendingConfCount} pending</strong>
+            </span>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-[#0b1322] px-2.5 py-1 text-[10.5px] font-medium text-slate-300">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#f0ca75]" aria-hidden="true" />
+
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#cfa048]" aria-hidden="true" />
           Simulated Role Selector &bull; Not Real Authentication
         </span>
       </div>
@@ -227,15 +244,24 @@ export function HospitalConsoleView({
       {actionNotice && (
         <div
           role="status"
-          className="rounded-lg border border-emerald-500/35 bg-emerald-950/35 px-3.5 py-2 text-xs text-emerald-100"
+          className="flex items-center justify-between gap-2 border-y border-l-2 border-[#1e2a3d] border-l-[#34b887] bg-[#0f1c19] px-3 py-1.5 text-[11.5px] text-emerald-100"
         >
-          {actionNotice}
+          <span>{actionNotice}</span>
+          <button
+            type="button"
+            onClick={() => setActionNotice(null)}
+            className="text-slate-400 hover:text-white"
+            aria-label="Dismiss notice"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[310px_minmax(0,1fr)]">
-        {/* Left rail: incoming queue + confirmation inbox */}
-        <aside className="space-y-3">
+      {/* Split ED Track Board */}
+      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start">
+        {/* Left rail: Queue + Confirmation Inbox */}
+        <aside className="flex flex-col divide-y divide-[#1e2a3d] border border-[#1e2a3d] bg-[#0b111b] lg:sticky lg:top-[58px]">
           <IncomingQueue
             hospitalId={hospital.hospital_id}
             prealerts={hospital.incoming_prealerts}
@@ -254,8 +280,8 @@ export function HospitalConsoleView({
           />
         </aside>
 
-        {/* Main workspace: handover card + dynamic resource editor */}
-        <div className="min-w-0 space-y-3">
+        {/* Main clinical workspace: Handover sheet + Tabular Resource Ledger */}
+        <div className="min-w-0 space-y-2.5">
           <HandoverCard
             prealert={activePrealert}
             basePrepMinutes={basePrep}
@@ -278,7 +304,7 @@ export function HospitalConsoleView({
         </div>
       </div>
 
-      {/* Confirmation dialogs for material actions */}
+      {/* Confirmation dialogs */}
       <ConfirmDialog
         open={declineTargetId !== null}
         title={`Decline Incoming Case ${declineTargetId ?? ''}?`}
@@ -300,7 +326,7 @@ export function HospitalConsoleView({
       <ConfirmDialog
         open={timeoutTargetId !== null}
         title={`Simulate Timeout on ${timeoutTargetId ?? ''}?`}
-        description={`Preserves uncertainty (never assumes available), applies the configured readiness-risk penalty, and promotes the next verified backup if within tolerance.`}
+        description="Preserves uncertainty (never assumes available), applies the configured readiness-risk penalty, and promotes the next verified backup if within tolerance."
         confirmLabel="Mark Timed Out"
         busy={busyAction === 'TIMED_OUT'}
         onCancel={() => setTimeoutTargetId(null)}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Layers, MapPin, Waves, WifiOff } from 'lucide-react';
+import { Layers, Navigation, Waves, WifiOff } from 'lucide-react';
 import { formatMinutes } from '../../services/format';
 import type {
   HospitalView,
@@ -24,21 +24,21 @@ interface OperationsMapProps {
 type HospitalRole = 'plan_a' | 'plan_b' | 'plan_c' | 'restricted' | 'excluded';
 
 const ROLE_COLOR: Record<HospitalRole, string> = {
-  plan_a: '#f0ca75',
-  plan_b: '#34d399',
-  plan_c: '#60a5fa',
-  restricted: '#fbbf24',
-  excluded: '#f87171',
+  plan_a: '#e8c373',
+  plan_b: '#34b887',
+  plan_c: '#569cd6',
+  restricted: '#d99b38',
+  excluded: '#df5e67',
 };
 
-const TRAFFIC_BADGE: Record<TrafficScenario, string> = {
-  normal: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300',
-  peak: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
-  heavy: 'border-rose-500/45 bg-rose-500/15 text-rose-200',
+const TRAFFIC_STYLE: Record<TrafficScenario, string> = {
+  normal: 'text-[#5cd6a6] border-[#34b887]/35 bg-[#34b887]/8',
+  peak: 'text-[#f0b95a] border-[#d99b38]/40 bg-[#d99b38]/10',
+  heavy: 'text-[#f0838b] border-[#df5e67]/45 bg-[#df5e67]/12',
 };
 
-const SVG_W = 680;
-const SVG_H = 300;
+const SVG_W = 720;
+const SVG_H = 310;
 const SVG_PAD = 42;
 
 function isJsdomEnvironment(): boolean {
@@ -52,7 +52,7 @@ export function OperationsMap({
   selectedHospitalId,
   trafficScenario = 'normal',
   offlineMode = false,
-  heightClass = 'h-[310px]',
+  heightClass = 'h-[320px]',
   onSelectHospital,
 }: OperationsMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -75,7 +75,6 @@ export function OperationsMap({
     return 'plan_c';
   };
 
-  // Initialize Leaflet map once when not using fallback.
   useEffect(() => {
     if (useFallback || !containerRef.current) return;
     if (mapRef.current) return;
@@ -87,7 +86,8 @@ export function OperationsMap({
     });
 
     const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 18,
     });
     tiles.on('tileload', () => setTileLoaded(true));
@@ -104,7 +104,6 @@ export function OperationsMap({
     };
   }, [useFallback]);
 
-  // Render routes, flood polygons, origin, hospitals, and auto fitBounds on Leaflet.
   useEffect(() => {
     const map = mapRef.current;
     const group = overlayGroupRef.current;
@@ -113,16 +112,15 @@ export function OperationsMap({
     group.clearLayers();
     const boundsPts: L.LatLngExpression[] = [];
 
-    // 1. Flood polygons (GeoJSON [lon, lat] -> Leaflet [lat, lon]).
     for (const feat of recommendation.active_flood_polygons.features) {
       const rings = feat.geometry.coordinates.map((ring) =>
         ring.map(([lon, lat]) => [lat, lon] as L.LatLngTuple),
       );
       const poly = L.polygon(rings, {
-        color: '#ef4444',
-        weight: 2,
-        dashArray: '5 4',
-        fillColor: '#ef4444',
+        color: '#df5e67',
+        weight: 1.8,
+        dashArray: '5 3',
+        fillColor: '#df5e67',
         fillOpacity: 0.28,
       });
       poly.bindTooltip(
@@ -133,7 +131,6 @@ export function OperationsMap({
       for (const p of rings[0]) boundsPts.push(p);
     }
 
-    // 2. Routes (GeoJSON LineString [lon, lat] -> Leaflet [lat, lon]).
     for (const route of Object.values(recommendation.routes)) {
       const role = roleForHospital(route.hospital_id);
       const color = ROLE_COLOR[role];
@@ -141,17 +138,26 @@ export function OperationsMap({
       const isPlanA = role === 'plan_a';
       const isSelected = route.hospital_id === selectedHospitalId;
 
+      if (isPlanA || isSelected) {
+        L.polyline(latlngs, {
+          color: '#070b12',
+          weight: isPlanA ? 7 : 5.5,
+          opacity: 0.72,
+          interactive: false,
+        }).addTo(group);
+      }
+
       const line = L.polyline(latlngs, {
         color,
-        weight: isPlanA ? 5 : isSelected ? 4 : 2.5,
-        opacity: role === 'excluded' ? 0.35 : isPlanA || isSelected ? 0.96 : 0.72,
+        weight: isPlanA ? 4 : isSelected ? 3.2 : 2,
+        opacity: role === 'excluded' ? 0.35 : isPlanA || isSelected ? 0.98 : 0.72,
         dashArray:
           role === 'excluded'
-            ? '5 7'
+            ? '4 6'
             : route.flooded_avoided
-              ? '9 5'
+              ? '8 4'
               : role === 'restricted'
-                ? '6 5'
+                ? '5 4'
                 : undefined,
       });
       const etaLabel = `${route.hospital_id}: ${formatMinutes(route.eta_interval.low)}–${formatMinutes(route.eta_interval.high)}m${route.flooded_avoided ? ' (flood detour)' : ''}`;
@@ -159,14 +165,22 @@ export function OperationsMap({
 
       const mid = latlngs[Math.floor(latlngs.length / 2)];
       if (mid && (role === 'plan_a' || role === 'plan_b' || route.flooded_avoided)) {
-        const badge = L.marker(mid, {
+        // Offset pill cleanly away from route centerline / nearby AMB & H1 pins.
+        const pillOffset =
+          route.hospital_id === 'H2'
+            ? 'translate(-112%, -50%)'
+            : route.hospital_id === 'H3'
+              ? 'translate(22%, -95%)'
+              : 'translate(20%, -50%)';
+        L.marker(mid, {
           interactive: false,
           icon: L.divIcon({
             className: 'ops-eta-divicon',
-            html: `<div style="background:rgba(9,15,26,0.92);border:1px solid ${color};color:${color};font-family:JetBrains Mono,monospace;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-50%)">${formatMinutes(route.eta_interval.low)}–${formatMinutes(route.eta_interval.high)}m</div>`,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0],
+            html: `<div style="position:relative;width:max-content;background:#070b12;border:1px solid ${color};color:${color};font-family:JetBrains Mono,monospace;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:2px;white-space:nowrap;transform:${pillOffset}">${route.hospital_id} ${formatMinutes(route.eta_interval.low)}–${formatMinutes(route.eta_interval.high)}m</div>`,
           }),
-        });
-        badge.addTo(group);
+        }).addTo(group);
       }
 
       line.addTo(group);
@@ -175,21 +189,21 @@ export function OperationsMap({
       }
     }
 
-    // 3. Ambulance origin pin.
     if (originLocation) {
       const originPt: L.LatLngTuple = [originLocation.lat, originLocation.lon];
       boundsPts.push(originPt);
       L.marker(originPt, {
         icon: L.divIcon({
           className: 'ops-origin-divicon',
-          html: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-50%,-50%)"><span style="width:14px;height:14px;border-radius:999px;background:#0ea5e9;border:2px solid #f8fafc;box-shadow:0 0 12px rgba(14,165,233,0.8)"></span><span style="background:rgba(9,15,26,0.92);color:#e0f2fe;border:1px solid #38bdf8;border-radius:4px;padding:1px 4px;font-family:JetBrains Mono,monospace;font-size:9px;font-weight:700;white-space:nowrap">AMB</span></div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+          html: `<div style="position:relative;width:max-content;display:flex;align-items:center;gap:4px;transform:translate(-6px,-50%)"><span style="width:12px;height:12px;border-radius:999px;background:#38bdf8;border:2px solid #f8fafc;flex-shrink:0"></span><span style="background:#070b12;color:#e0f2fe;border:1px solid #569cd6;border-radius:2px;padding:1px 4px;font-family:JetBrains Mono,monospace;font-size:8.5px;font-weight:700;white-space:nowrap">AMB</span></div>`,
         }),
       })
         .bindTooltip('Simulated Ambulance Origin', { className: 'ops-leaflet-tooltip' })
         .addTo(group);
     }
 
-    // 4. Fictional hospitals H1–H4.
     for (const h of hospitals) {
       const pt: L.LatLngTuple = [h.location.lat, h.location.lon];
       boundsPts.push(pt);
@@ -197,12 +211,14 @@ export function OperationsMap({
       const color = ROLE_COLOR[role];
       const isPlanA = role === 'plan_a';
       const isSelected = h.hospital_id === selectedHospitalId;
-      const ring = isPlanA || isSelected ? `box-shadow:0 0 0 4px ${color}40;` : '';
+      const ring = isPlanA || isSelected ? `box-shadow:0 0 0 3px ${color}45;` : '';
 
       const marker = L.marker(pt, {
         icon: L.divIcon({
           className: 'ops-hospital-divicon',
-          html: `<div style="width:26px;height:26px;border-radius:999px;background:#0f172a;border:2.5px solid ${color};color:${color};display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:9.5px;font-weight:800;transform:translate(-50%,-50%);${ring}">${h.hospital_id}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+          html: `<div style="position:relative;width:24px;height:24px;border-radius:3px;background:#0a0f18;border:2px solid ${color};color:${color};display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:9.5px;font-weight:800;transform:translate(-50%,-50%);${ring}">${h.hospital_id}</div>`,
         }),
       });
       marker.on('click', () => onSelectHospital(h.hospital_id));
@@ -214,15 +230,13 @@ export function OperationsMap({
     }
 
     if (boundsPts.length > 0) {
-      map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(boundsPts), { padding: [32, 32], maxZoom: 14 });
     }
-    // Ensure tiles/layout measure cleanly after tab switches.
     const timer = window.setTimeout(() => map.invalidateSize(), 120);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useFallback, recommendation, hospitals, originLocation, selectedHospitalId]);
 
-  // Local GeoJSON/SVG fallback projection.
   const projected = useMemo(() => {
     const lons: number[] = [];
     const lats: number[] = [];
@@ -241,10 +255,10 @@ export function OperationsMap({
       }
     }
     if (lons.length === 0) return null;
-    const minLon = Math.min(...lons) - 0.004;
-    const maxLon = Math.max(...lons) + 0.004;
-    const minLat = Math.min(...lats) - 0.004;
-    const maxLat = Math.max(...lats) + 0.004;
+    const minLon = Math.min(...lons) - 0.005;
+    const maxLon = Math.max(...lons) + 0.005;
+    const minLat = Math.min(...lats) - 0.005;
+    const maxLat = Math.max(...lats) + 0.005;
     const toXY = (lon: number, lat: number): [number, number] => [
       SVG_PAD + ((lon - minLon) / Math.max(0.001, maxLon - minLon)) * (SVG_W - SVG_PAD * 2),
       SVG_H - SVG_PAD - ((lat - minLat) / Math.max(0.001, maxLat - minLat)) * (SVG_H - SVG_PAD * 2),
@@ -260,26 +274,26 @@ export function OperationsMap({
   return (
     <section
       data-testid="operations-map"
-      className="overflow-hidden rounded-xl border border-[#223047] bg-[#131c2e]/95 shadow-lg shadow-black/20"
+      className="flex flex-col border border-[#1e2a3d] bg-[#0b111b]"
     >
-      {/* Map Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#223047] px-3.5 py-2">
+      {/* Compact telemetry strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2a3d] bg-[#0e1522] px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <MapPin className="h-3.5 w-3.5 text-[#f0ca75]" aria-hidden="true" />
-          <h3 className="text-xs font-semibold tracking-wider text-white uppercase">
-            Operations Map
-          </h3>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.07em] text-slate-200 uppercase">
+            <Navigation className="h-3 w-3 text-[#cfa048]" aria-hidden="true" />
+            Corridor Map
+          </span>
           <span
-            className={`rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${TRAFFIC_BADGE[trafficScenario]}`}
+            className={`rounded-[2px] border px-1.5 py-[1px] font-mono text-[9.5px] font-semibold uppercase ${TRAFFIC_STYLE[trafficScenario]}`}
           >
             Traffic: {trafficScenario}
           </span>
           {floodCount > 0 && (
             <span
               data-testid="active-flood-badge"
-              className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-rose-200"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-[#df5e67]/45 bg-[#df5e67]/12 px-1.5 py-[1px] font-mono text-[9.5px] font-semibold text-[#f0838b]"
             >
-              <Waves className="h-3 w-3" aria-hidden="true" />
+              <Waves className="h-2.5 w-2.5" aria-hidden="true" />
               {floodCount} flood zone{floodCount > 1 ? 's' : ''}
             </span>
           )}
@@ -289,7 +303,7 @@ export function OperationsMap({
           {useFallback && (
             <span
               data-testid="map-fallback-badge"
-              className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/12 px-1.5 py-0.5 font-mono text-[9.5px] text-amber-200"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-[#d99b38]/40 bg-[#d99b38]/12 px-1.5 py-[1px] font-mono text-[9.5px] text-[#f0b95a]"
             >
               <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
               Local GeoJSON fallback
@@ -298,20 +312,20 @@ export function OperationsMap({
           <button
             type="button"
             onClick={() => setForceSvg((v) => !v)}
-            className="inline-flex items-center gap-1 rounded border border-[#2e405e] bg-[#0b1322] px-2 py-0.5 font-mono text-[9.5px] text-slate-300 transition hover:border-[#d4a64a]/50 hover:text-[#f0ca75]"
+            className="inline-flex items-center gap-1 rounded-[2px] border border-[#2c3c56] bg-[#080d16] px-2 py-[2px] font-mono text-[9.5px] text-slate-300 transition hover:border-[#cfa048]/60 hover:text-[#e8c373]"
             title="Switch between OpenStreetMap Leaflet tiles and local GeoJSON/SVG fallback"
           >
             <Layers className="h-2.5 w-2.5" aria-hidden="true" />
-            {useFallback ? 'Use OSM Map' : 'SVG Fallback'}
+            {useFallback ? 'Use OSM' : 'SVG Fallback'}
           </button>
-          <span className="font-mono text-[9.5px] uppercase text-slate-400">
+          <span className="font-mono text-[9.5px] tracking-wider uppercase text-slate-500">
             {recommendation.routing_provider}
           </span>
         </div>
       </div>
 
       {/* Map Viewport */}
-      <div className={`relative ${heightClass} w-full`}>
+      <div className={`relative ${heightClass} w-full bg-[#080e18]`}>
         {!useFallback ? (
           <div ref={containerRef} className={`ops-leaflet-map ${heightClass} w-full`} />
         ) : (
@@ -326,8 +340,8 @@ export function OperationsMap({
                 <defs>
                   <pattern
                     id="opsFloodHatch"
-                    width="8"
-                    height="8"
+                    width="7"
+                    height="7"
                     patternUnits="userSpaceOnUse"
                     patternTransform="rotate(45)"
                   >
@@ -335,10 +349,10 @@ export function OperationsMap({
                       x1="0"
                       y1="0"
                       x2="0"
-                      y2="8"
-                      stroke="#ef4444"
-                      strokeWidth="2.5"
-                      strokeOpacity="0.48"
+                      y2="7"
+                      stroke="#df5e67"
+                      strokeWidth="2.2"
+                      strokeOpacity="0.45"
                     />
                   </pattern>
                 </defs>
@@ -351,33 +365,36 @@ export function OperationsMap({
                   const cx = xyPts.reduce((s, p) => s + p[0], 0) / xyPts.length;
                   const topY = Math.min(...xyPts.map((p) => p[1]));
                   const labelText = feat.properties.polygon_id.includes('kurla')
-                    ? 'Kurla (sim)'
-                    : 'Hindmata (sim)';
+                    ? 'Kurla Flood (sim)'
+                    : 'Hindmata Flood (sim)';
+                  const pillW = Math.max(82, labelText.length * 5.6 + 12);
                   return (
-                    <g key={feat.properties.polygon_id} data-testid={`flood-poly-${feat.properties.polygon_id}`}>
+                    <g
+                      key={feat.properties.polygon_id}
+                      data-testid={`flood-poly-${feat.properties.polygon_id}`}
+                    >
                       <polygon
                         points={pts}
                         fill="url(#opsFloodHatch)"
-                        stroke="#f87171"
-                        strokeWidth="1.6"
+                        stroke="#df5e67"
+                        strokeWidth="1.5"
                         strokeDasharray="4 2"
                       />
                       <rect
-                        x={cx - 34}
-                        y={topY - 19}
-                        width={68}
-                        height={14}
-                        rx={3}
-                        fill="#090f1a"
-                        fillOpacity={0.92}
-                        stroke="#f87171"
-                        strokeWidth={0.8}
+                        x={cx - pillW / 2}
+                        y={topY - 20}
+                        width={pillW}
+                        height={15}
+                        rx={2}
+                        fill="#070b12"
+                        stroke="#df5e67"
+                        strokeWidth={0.9}
                       />
                       <text
                         x={cx}
                         y={topY - 9.5}
                         textAnchor="middle"
-                        fill="#fca5a5"
+                        fill="#f6a6ac"
                         fontSize="8.2"
                         fontWeight="600"
                         fontFamily="JetBrains Mono, monospace"
@@ -399,8 +416,11 @@ export function OperationsMap({
                       return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
                     })
                     .join(' ');
-                  const mid = route.geometry.coordinates[Math.floor(route.geometry.coordinates.length / 2)];
+                  const mid =
+                    route.geometry.coordinates[Math.floor(route.geometry.coordinates.length / 2)];
                   const [mx, my] = projected.toXY(mid[0], mid[1]);
+                  const etaText = `${formatMinutes(route.eta_interval.low)}–${formatMinutes(route.eta_interval.high)}m`;
+                  const pillW = Math.max(48, etaText.length * 5.8 + 10);
                   return (
                     <g
                       key={route.hospital_id}
@@ -410,27 +430,26 @@ export function OperationsMap({
                         d={d}
                         fill="none"
                         stroke={color}
-                        strokeWidth={isPlanA ? 3.5 : isSelected ? 3 : 2}
+                        strokeWidth={isPlanA ? 3.5 : isSelected ? 2.8 : 1.8}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeDasharray={
                           role === 'excluded'
                             ? '4 5'
                             : route.flooded_avoided
-                              ? '8 4'
+                              ? '7 4'
                               : role === 'restricted'
                                 ? '5 4'
                                 : undefined
                         }
                       />
                       <rect
-                        x={mx - 24}
-                        y={my - 9}
-                        width={48}
-                        height={16}
-                        rx={4}
-                        fill="#090f1a"
-                        fillOpacity={0.94}
+                        x={mx - pillW / 2}
+                        y={my - 8}
+                        width={pillW}
+                        height={15}
+                        rx={2}
+                        fill="#070b12"
                         stroke={color}
                         strokeWidth={0.9}
                       />
@@ -439,11 +458,11 @@ export function OperationsMap({
                         y={my + 2.5}
                         textAnchor="middle"
                         fill={color}
-                        fontSize="8.5"
+                        fontSize="8.3"
                         fontWeight="600"
                         fontFamily="JetBrains Mono, monospace"
                       >
-                        {formatMinutes(route.eta_interval.low)}–{formatMinutes(route.eta_interval.high)}m
+                        {etaText}
                       </text>
                     </g>
                   );
@@ -451,17 +470,17 @@ export function OperationsMap({
 
                 {projected.originXY && (
                   <g transform={`translate(${projected.originXY[0]}, ${projected.originXY[1]})`}>
-                    <circle r="13" fill="#38bdf8" fillOpacity="0.16" />
-                    <circle r="7" fill="#0ea5e9" stroke="#f8fafc" strokeWidth="2" />
+                    <circle r="11" fill="#38bdf8" fillOpacity="0.16" />
+                    <circle r="6" fill="#38bdf8" stroke="#f8fafc" strokeWidth="1.8" />
                     <text
-                      y="-14"
+                      y="-13"
                       textAnchor="middle"
                       fill="#e0f2fe"
-                      fontSize="9.5"
+                      fontSize="9"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, monospace"
                     >
-                      AMB (Origin)
+                      AMB
                     </text>
                   </g>
                 )}
@@ -480,9 +499,28 @@ export function OperationsMap({
                       className="cursor-pointer"
                     >
                       {(role === 'plan_a' || isSelected) && (
-                        <circle r="16" fill="none" stroke={color} strokeWidth="1.5" strokeOpacity="0.65" />
+                        <rect
+                          x="-15"
+                          y="-15"
+                          width="30"
+                          height="30"
+                          rx="3"
+                          fill="none"
+                          stroke={color}
+                          strokeWidth="1.2"
+                          strokeOpacity="0.6"
+                        />
                       )}
-                      <circle r="11.5" fill="#0f172a" stroke={color} strokeWidth="2.4" />
+                      <rect
+                        x="-12"
+                        y="-12"
+                        width="24"
+                        height="24"
+                        rx="2"
+                        fill="#0a0f18"
+                        stroke={color}
+                        strokeWidth="2"
+                      />
                       <text
                         y="3.5"
                         textAnchor="middle"
@@ -501,40 +539,40 @@ export function OperationsMap({
           </div>
         )}
 
-        {/* Permanent non-interactive SIMULATED watermark */}
+        {/* Restrained permanent non-interactive SIMULATED watermark */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center overflow-hidden"
         >
-          <span className="-rotate-12 select-none font-mono text-4xl font-extrabold tracking-[0.4em] text-[#f0ca75]/[0.20] uppercase sm:text-5xl">
+          <span className="-rotate-12 select-none font-mono text-4xl font-bold tracking-[0.42em] text-[#e8c373]/[0.13] uppercase sm:text-5xl">
             SIMULATED
           </span>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#223047] bg-[#0b1220]/95 px-3.5 py-1.5 text-[10px] text-slate-300">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#f0ca75]" /> Plan A
+      {/* Shape + line-style legend (never color alone) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1e2a3d] bg-[#0a0f18] px-3 py-1 text-[9.5px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-3 font-mono">
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="h-[3px] w-3.5 bg-[#e8c373]" /> Plan A
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Plan B
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="h-[2.5px] w-3.5 bg-[#34b887]" /> Plan B
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-blue-400" /> Plan C
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="h-[2px] w-3.5 bg-[#569cd6]" /> Plan C
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-400" /> Stale/Restricted
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="h-0 w-3.5 border-t-2 border-dashed border-[#d99b38]" /> Restricted
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-rose-400" /> Excluded / Flood
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="h-2 w-2 border border-dashed border-[#df5e67] bg-[#df5e67]/25" /> Flood / Excl.
           </span>
         </div>
-        <span className="font-mono text-[9.5px] text-slate-400">
+        <span className="font-mono text-[9px] text-slate-500">
           {useFallback
-            ? 'SIMULATED • Local GeoJSON fallback (no OSM tiles)'
-            : 'SIMULATED • Offset pins • OSM-derived road tiles'}
+            ? 'SIMULATED • Local GeoJSON fallback (no tiles)'
+            : 'SIMULATED • Offset pins • OSM tiles'}
         </span>
       </div>
     </section>

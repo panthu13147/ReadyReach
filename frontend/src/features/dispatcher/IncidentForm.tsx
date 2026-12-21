@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Info, Plus, Send } from 'lucide-react';
+import { AlertCircle, Info, Send } from 'lucide-react';
 import { humanizeKey } from '../../services/format';
 import type {
   AppConfigResponse,
@@ -46,7 +46,6 @@ export function IncidentForm({
 
   const activePathway = config.pathways[pathwayId];
 
-  // Reset intake flags to backend YAML defaults whenever pathway changes.
   useEffect(() => {
     if (!activePathway) return;
     setIntakeFlags({ ...activePathway.intake_flags });
@@ -98,21 +97,14 @@ export function IncidentForm({
   };
 
   return (
-    <div className="space-y-3">
-      <section className="rounded-xl border border-[#223047] bg-[#131c2e]/90 p-3.5 shadow-lg shadow-black/20">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Plus className="h-4 w-4 shrink-0 text-[#f0ca75]" aria-hidden="true" />
-            <h2 className="truncate text-xs font-semibold tracking-wider text-white uppercase">
-              New Incident
-            </h2>
-          </div>
-          <span className="shrink-0 rounded bg-[#090f1a] px-1.5 py-0.5 font-mono text-[9.5px] text-slate-400">
-            YAML-driven
-          </span>
+    <div className="divide-y divide-[#1e2a3d]">
+      <section className="p-3.5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h2 className="ops-section-label text-slate-200">Create Synthetic Incident</h2>
+          <span className="font-mono text-[9.5px] text-slate-500">YAML-driven</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-2.5">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label
               htmlFor="incident-pathway"
@@ -124,19 +116,19 @@ export function IncidentForm({
               id="incident-pathway"
               value={pathwayId}
               onChange={(e) => setPathwayId(e.target.value)}
-              className="w-full rounded-lg border border-[#2e405e] bg-[#090f1a] px-2.5 py-1.5 text-xs text-white focus:border-[#d4a64a] focus:outline-none focus:ring-1 focus:ring-[#d4a64a]"
+              className="ops-control w-full px-2.5 py-1.5 text-xs"
             >
               {pathwayIds.map((pid) => (
-                <option key={pid} value={pid}>
+                <option key={pid} value={pid} className="bg-[#0b111b]">
                   {humanizeKey(pid)} ({pid})
                 </option>
               ))}
             </select>
             {activePathway && (
-              <p className="mt-1 text-[10px] text-slate-400">
-                {activePathway.time_critical ? 'Time-critical' : 'Standard'} &bull; Default prep{' '}
-                {activePathway.prep_minutes_default}m &bull; Stale guardrail tolerance{' '}
-                <span className="font-mono text-[#f0ca75]">
+              <p className="mt-1 font-mono text-[9.5px] text-slate-400">
+                {activePathway.time_critical ? 'Time-critical' : 'Standard'} &bull; Prep{' '}
+                {activePathway.prep_minutes_default}m &bull; Stale tol.{' '}
+                <span className="text-[#e8c373]">
                   +{activePathway.stale_resource_eta_tolerance_minutes}m
                 </span>
               </p>
@@ -149,16 +141,16 @@ export function IncidentForm({
                 htmlFor="incident-origin"
                 className="mb-1 block text-[11px] font-medium text-slate-300"
               >
-                Origin (Simulated Pin)
+                Origin (Sim. Pin)
               </label>
               <select
                 id="incident-origin"
                 value={originId}
                 onChange={(e) => setOriginId(e.target.value)}
-                className="w-full rounded-lg border border-[#2e405e] bg-[#090f1a] px-2 py-1.5 text-[11px] text-white focus:border-[#d4a64a] focus:outline-none"
+                className="ops-control w-full px-2 py-1.5 text-[11px]"
               >
                 {originIds.map((oid) => (
-                  <option key={oid} value={oid}>
+                  <option key={oid} value={oid} className="bg-[#0b111b]">
                     {config.demo_origins[oid].label.replace(' (SIMULATED pin)', '')}
                   </option>
                 ))}
@@ -175,28 +167,25 @@ export function IncidentForm({
                 id="incident-severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                className="w-full rounded-lg border border-[#2e405e] bg-[#090f1a] px-2 py-1.5 text-[11px] text-white focus:border-[#d4a64a] focus:outline-none"
+                className="ops-control w-full px-2 py-1.5 text-[11px]"
               >
-                <option value="CRITICAL">CRITICAL</option>
-                <option value="HIGH">HIGH</option>
-                <option value="MODERATE">MODERATE</option>
+                <option value="CRITICAL" className="bg-[#0b111b]">CRITICAL</option>
+                <option value="HIGH" className="bg-[#0b111b]">HIGH</option>
+                <option value="MODERATE" className="bg-[#0b111b]">MODERATE</option>
               </select>
             </div>
           </div>
 
-          {/* Dynamic intake flags from GET /api/config */}
           {activePathway && Object.keys(activePathway.intake_flags).length > 0 && (
-            <fieldset className="rounded-lg border border-[#223047] bg-[#0b1322] p-2.5">
-              <legend className="px-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                Conditional Intake Flags
-              </legend>
+            <fieldset className="border-t border-[#1e2a3d] pt-2.5">
+              <legend className="ops-section-label mb-1.5">Conditional Intake Flags</legend>
               <div className="space-y-1.5">
                 {Object.keys(activePathway.intake_flags).map((flagKey) => {
                   const effects = conditionalLabelsByFlag[flagKey] ?? [];
                   return (
                     <label
                       key={flagKey}
-                      className="flex cursor-pointer items-start gap-2 rounded px-1 py-0.5 text-[11px] text-slate-200 hover:bg-[#131c2e]"
+                      className="flex cursor-pointer items-start gap-2 rounded-[2px] px-1 py-1 text-[11px] text-slate-200 hover:bg-[#151e2e]"
                     >
                       <input
                         type="checkbox"
@@ -204,12 +193,12 @@ export function IncidentForm({
                         onChange={(e) =>
                           setIntakeFlags((prev) => ({ ...prev, [flagKey]: e.target.checked }))
                         }
-                        className="mt-0.5 h-3.5 w-3.5 rounded border-slate-600 bg-[#090f1a] accent-[#d4a64a]"
+                        className="mt-0.5 h-3.5 w-3.5 accent-[#cfa048]"
                       />
                       <span className="leading-snug">
                         <span className="font-medium">{humanizeKey(flagKey)}</span>
                         {effects.length > 0 && (
-                          <span className="block text-[10px] text-slate-400">
+                          <span className="block font-mono text-[9.5px] text-slate-400">
                             Requires: {effects.join(', ')}
                           </span>
                         )}
@@ -221,11 +210,8 @@ export function IncidentForm({
             </fieldset>
           )}
 
-          {/* Minimal synthetic clinical fields (no PII) */}
-          <div className="rounded-lg border border-[#223047] bg-[#0b1322] p-2.5">
-            <p className="mb-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-              Synthetic Handover Fields (No PII)
-            </p>
+          <div className="border-t border-[#1e2a3d] pt-2.5">
+            <p className="ops-section-label mb-2">Synthetic Handover (No PII)</p>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label htmlFor="age-band" className="mb-0.5 block text-[10px] text-slate-400">
@@ -235,10 +221,10 @@ export function IncidentForm({
                   id="age-band"
                   value={ageBand}
                   onChange={(e) => setAgeBand(e.target.value)}
-                  className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-2 py-1 text-[11px] text-white"
+                  className="ops-control w-full px-2 py-1 text-[11px]"
                 >
                   {AGE_BANDS.map((band) => (
-                    <option key={band} value={band}>
+                    <option key={band} value={band} className="bg-[#0b111b]">
                       {band}
                     </option>
                   ))}
@@ -254,7 +240,7 @@ export function IncidentForm({
                   min={0}
                   value={lkwMinutes}
                   onChange={(e) => setLkwMinutes(e.target.value)}
-                  className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-2 py-1 font-mono text-[11px] text-white tabular-nums"
+                  className="ops-control w-full px-2 py-1 font-mono text-[11px] tabular-nums"
                 />
               </div>
             </div>
@@ -267,7 +253,7 @@ export function IncidentForm({
                   id="vital-bp"
                   value={bp}
                   onChange={(e) => setBp(e.target.value)}
-                  className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-1.5 py-1 font-mono text-[11px] text-white"
+                  className="ops-control w-full px-1.5 py-1 font-mono text-[11px]"
                 />
               </div>
               <div>
@@ -279,7 +265,7 @@ export function IncidentForm({
                   type="number"
                   value={hr}
                   onChange={(e) => setHr(e.target.value)}
-                  className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-1.5 py-1 font-mono text-[11px] text-white tabular-nums"
+                  className="ops-control w-full px-1.5 py-1 font-mono text-[11px] tabular-nums"
                 />
               </div>
               <div>
@@ -291,7 +277,7 @@ export function IncidentForm({
                   type="number"
                   value={spo2}
                   onChange={(e) => setSpo2(e.target.value)}
-                  className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-1.5 py-1 font-mono text-[11px] text-white tabular-nums"
+                  className="ops-control w-full px-1.5 py-1 font-mono text-[11px] tabular-nums"
                 />
               </div>
             </div>
@@ -303,21 +289,21 @@ export function IncidentForm({
                 id="interventions"
                 value={interventions}
                 onChange={(e) => setInterventions(e.target.value)}
-                className="w-full rounded border border-[#2e405e] bg-[#090f1a] px-2 py-1 text-[11px] text-white"
+                className="ops-control w-full px-2 py-1 text-[11px]"
               />
             </div>
           </div>
 
           <p className="flex items-start gap-1.5 text-[10px] leading-snug text-slate-400">
-            <Info className="mt-0.5 h-3 w-3 shrink-0 text-[#d4a64a]" aria-hidden="true" />
+            <Info className="mt-0.5 h-3 w-3 shrink-0 text-[#cfa048]" aria-hidden="true" />
             <span>
-              Illustrative pathway rules only — clinician review required. Advisory ranking; never
-              diagnoses or auto-dispatches.
+              Illustrative pathway rules only — clinician review required. Never diagnoses or
+              auto-dispatches.
             </span>
           </p>
 
           {formError && (
-            <div className="flex items-start gap-1.5 rounded-md border border-rose-500/40 bg-rose-950/50 px-2.5 py-1.5 text-[11px] text-rose-200">
+            <div className="flex items-start gap-1.5 border-l-2 border-[#df5e67] bg-[#1a1218] px-2.5 py-1.5 text-[11px] text-rose-200">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{formError}</span>
             </div>
@@ -326,7 +312,7 @@ export function IncidentForm({
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#d4a64a] px-3 py-2 text-xs font-semibold text-[#090f1a] shadow transition hover:bg-[#e3b960] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 rounded-[3px] bg-[#cfa048] px-3 py-2 text-xs font-semibold text-[#070b12] transition hover:bg-[#deb35d] disabled:opacity-60"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             {submitting ? 'Evaluating Hospitals...' : 'Create Incident & Rank'}
@@ -334,22 +320,15 @@ export function IncidentForm({
         </form>
       </section>
 
-      {/* Active incidents list */}
-      <section className="rounded-xl border border-[#223047] bg-[#131c2e]/90 p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-[11px] font-semibold tracking-wider text-slate-300 uppercase">
-            Active Incidents
-          </h3>
-          <span className="rounded bg-[#090f1a] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 tabular-nums">
-            {incidents.length}
-          </span>
-        </div>
-        {incidents.length === 0 ? (
-          <p className="py-2 text-center text-[11px] text-slate-500">
-            No active incidents yet. Create one above.
-          </p>
-        ) : (
-          <div className="max-h-40 space-y-1.5 overflow-y-auto pr-0.5">
+      {incidents.length > 0 && (
+        <section className="p-3.5">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="ops-section-label">Active Incidents</h3>
+            <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+              {incidents.length}
+            </span>
+          </div>
+          <div className="max-h-44 divide-y divide-[#1a2437] overflow-y-auto border border-[#1e2a3d]">
             {incidents.map((inc) => {
               const active = inc.incident_id === selectedIncidentId;
               return (
@@ -357,10 +336,8 @@ export function IncidentForm({
                   key={inc.incident_id}
                   type="button"
                   onClick={() => onSelectIncident(inc.incident_id)}
-                  className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-2 text-left transition ${
-                    active
-                      ? 'border-[#d4a64a]/60 bg-[#d4a64a]/10 text-white'
-                      : 'border-[#223047] bg-[#0b1322] text-slate-300 hover:border-[#2e405e] hover:bg-[#172236]'
+                  className={`flex w-full items-center justify-between px-2.5 py-2 text-left transition ${
+                    active ? 'border-l-2 border-l-[#cfa048] bg-[#151e2e]' : 'hover:bg-[#101724]'
                   }`}
                 >
                   <div>
@@ -368,28 +345,24 @@ export function IncidentForm({
                       <span className="font-mono text-xs font-semibold text-white">
                         {inc.incident_id}
                       </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-medium text-slate-300">
+                      <span className="font-mono text-[9.5px] text-slate-400">
                         {inc.pathway_id}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[10px] text-slate-400">
+                    <p className="mt-0.5 font-mono text-[9.5px] text-slate-400">
                       Plan A:{' '}
-                      <span className="font-mono text-emerald-300">
-                        {inc.plan_a_hospital_id ?? 'NONE'}
-                      </span>
+                      <span className="text-[#5cd6a6]">{inc.plan_a_hospital_id ?? 'NONE'}</span>
                       {inc.selected_destination_id && (
                         <>
                           {' '}
-                          &bull; Override:{' '}
-                          <span className="font-mono text-[#f0ca75]">
-                            {inc.selected_destination_id}
-                          </span>
+                          &bull; OVR:{' '}
+                          <span className="text-[#e8c373]">{inc.selected_destination_id}</span>
                         </>
                       )}
                     </p>
                   </div>
                   {inc.manual_dispatcher_review_required && (
-                    <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                    <span className="font-mono text-[9px] font-semibold text-[#f0b95a]">
                       REVIEW
                     </span>
                   )}
@@ -397,8 +370,8 @@ export function IncidentForm({
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }
