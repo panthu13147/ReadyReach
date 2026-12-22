@@ -1,0 +1,102 @@
+{
+  "simulated": true,
+  "method": "Paired difference (ReadyReach minus Baseline) across 50 shared eval seeds 200-249; 2,000 deterministic bootstrap resamples (rng_seed=42). Negative delta favors ReadyReach for T2T and redirections; positive delta favors ReadyReach for pct_ready_at_arrival.",
+  "comparisons": [
+    {
+      "baseline": "Baseline A (Nearest)",
+      "n_shared_seeds": 50,
+      "mean_t2t_delta_min": -0.65,
+      "mean_t2t_delta_ci95": [
+        -1.4,
+        0.15
+      ],
+      "mean_t2t_delta_sd": 2.84,
+      "rr_better_seeds_t2t": 28,
+      "median_t2t_delta_min": -3.89,
+      "median_t2t_delta_ci95": [
+        -5.23,
+        -2.57
+      ],
+      "p90_t2t_delta_min": 10.02,
+      "p90_t2t_delta_ci95": [
+        8.54,
+        11.49
+      ],
+      "redirections_delta_per_100": -27.6,
+      "redirections_delta_ci95": [
+        -30.4,
+        -24.8
+      ],
+      "rr_better_seeds_redir": 50,
+      "ready_pct_delta_pp": 27.6,
+      "ready_pct_delta_ci95": [
+        24.8,
+        30.4
+      ]
+    },
+    {
+      "baseline": "Baseline B (Nearest Static)",
+      "n_shared_seeds": 50,
+      "mean_t2t_delta_min": -1.09,
+      "mean_t2t_delta_ci95": [
+        -1.92,
+        -0.19
+      ],
+      "mean_t2t_delta_sd": 3.18,
+      "rr_better_seeds_t2t": 35,
+      "median_t2t_delta_min": -3.58,
+      "median_t2t_delta_ci95": [
+        -4.91,
+        -2.2
+      ],
+      "p90_t2t_delta_min": 7.49,
+      "p90_t2t_delta_ci95": [
+        5.79,
+        9.23
+      ],
+      "redirections_delta_per_100": -22.1,
+      "redirections_delta_ci95": [
+        -25.0,
+        -19.2
+      ],
+      "rr_better_seeds_redir": 48,
+      "ready_pct_delta_pp": 22.1,
+      "ready_pct_delta_ci95": [
+        19.2,
+        25.0
+      ]
+    },
+    {
+      "baseline": "Baseline C (Latest Report)",
+      "n_shared_seeds": 50,
+      "mean_t2t_delta_min": -3.38,
+      "mean_t2t_delta_ci95": [
+        -3.99,
+        -2.84
+      ],
+      "mean_t2t_delta_sd": 2.15,
+      "rr_better_seeds_t2t": 49,
+      "median_t2t_delta_min": -3.03,
+      "median_t2t_delta_ci95": [
+        -4.19,
+        -1.9
+      ],
+      "p90_t2t_delta_min": -0.81,
+      "p90_t2t_delta_ci95": [
+        -2.05,
+        0.38
+      ],
+      "redirections_delta_per_100": 5.0,
+      "redirections_delta_ci95": [
+        2.9,
+        6.9
+      ],
+      "rr_better_seeds_redir": 6,
+      "ready_pct_delta_pp": -5.0,
+      "ready_pct_delta_ci95": [
+        -6.9,
+        -2.9
+      ]
+    }
+  ]
+}

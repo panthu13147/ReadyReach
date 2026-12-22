@@ -1,0 +1,201 @@
+strategy,seed,n_cases,mean_t2t_min,median_t2t_min,p90_t2t_min,redirections_per_100,pct_ready_at_arrival
+Baseline A (Nearest),200,20,39.27,42.53,51.9,75.0,25.0
+Baseline A (Nearest),201,20,38.46,40.0,49.63,85.0,15.0
+Baseline A (Nearest),202,20,39.73,40.52,49.36,75.0,25.0
+Baseline A (Nearest),203,20,38.12,39.65,45.87,85.0,15.0
+Baseline A (Nearest),204,20,34.57,39.46,42.77,75.0,25.0
+Baseline A (Nearest),205,20,35.06,37.45,45.87,75.0,25.0
+Baseline A (Nearest),206,20,37.82,38.73,45.97,85.0,15.0
+Baseline A (Nearest),207,20,37.28,38.93,48.6,80.0,20.0
+Baseline A (Nearest),208,20,37.83,38.77,50.49,75.0,25.0
+Baseline A (Nearest),209,20,35.55,38.58,46.91,75.0,25.0
+Baseline A (Nearest),210,20,36.02,38.89,50.67,75.0,25.0
+Baseline A (Nearest),211,20,40.11,42.73,49.79,85.0,15.0
+Baseline A (Nearest),212,20,33.81,39.59,46.73,65.0,35.0
+Baseline A (Nearest),213,20,32.73,36.88,44.57,65.0,35.0
+Baseline A (Nearest),214,20,40.84,39.27,51.51,90.0,10.0
+Baseline A (Nearest),215,20,36.95,39.55,47.22,80.0,20.0
+Baseline A (Nearest),216,20,33.61,38.35,44.66,65.0,35.0
+Baseline A (Nearest),217,20,34.79,38.39,53.55,65.0,35.0
+Baseline A (Nearest),218,20,38.28,39.09,50.9,80.0,20.0
+Baseline A (Nearest),219,20,36.9,38.99,49.4,70.0,30.0
+Baseline A (Nearest),220,20,37.42,41.17,47.45,80.0,20.0
+Baseline A (Nearest),221,20,39.34,40.12,56.65,75.0,25.0
+Baseline A (Nearest),222,20,37.1,38.86,51.35,65.0,35.0
+Baseline A (Nearest),223,20,35.15,38.48,49.13,70.0,30.0
+Baseline A (Nearest),224,20,39.1,39.12,49.49,85.0,15.0
+Baseline A (Nearest),225,20,30.84,32.07,45.66,45.0,55.0
+Baseline A (Nearest),226,20,34.67,40.59,47.74,65.0,35.0
+Baseline A (Nearest),227,20,38.83,40.79,51.06,80.0,20.0
+Baseline A (Nearest),228,20,40.94,40.2,56.54,85.0,15.0
+Baseline A (Nearest),229,20,35.0,38.25,46.21,65.0,35.0
+Baseline A (Nearest),230,20,33.52,36.39,44.86,70.0,30.0
+Baseline A (Nearest),231,20,36.82,39.27,44.9,80.0,20.0
+Baseline A (Nearest),232,20,31.56,32.11,46.62,55.0,45.0
+Baseline A (Nearest),233,20,36.42,38.15,47.78,80.0,20.0
+Baseline A (Nearest),234,20,38.98,40.91,58.39,75.0,25.0
+Baseline A (Nearest),235,20,38.76,40.62,48.05,85.0,15.0
+Baseline A (Nearest),236,20,35.82,40.61,45.96,75.0,25.0
+Baseline A (Nearest),237,20,36.76,40.05,50.31,70.0,30.0
+Baseline A (Nearest),238,20,37.13,37.64,48.35,85.0,15.0
+Baseline A (Nearest),239,20,36.3,37.52,46.93,75.0,25.0
+Baseline A (Nearest),240,20,36.36,37.47,48.24,80.0,20.0
+Baseline A (Nearest),241,20,37.03,41.2,44.17,80.0,20.0
+Baseline A (Nearest),242,20,34.57,36.03,47.43,65.0,35.0
+Baseline A (Nearest),243,20,33.4,37.05,44.33,70.0,30.0
+Baseline A (Nearest),244,20,38.87,40.52,47.12,80.0,20.0
+Baseline A (Nearest),245,20,36.99,40.84,48.52,75.0,25.0
+Baseline A (Nearest),246,20,35.72,39.91,52.23,65.0,35.0
+Baseline A (Nearest),247,20,32.02,33.12,46.47,60.0,40.0
+Baseline A (Nearest),248,20,34.93,40.67,44.5,75.0,25.0
+Baseline A (Nearest),249,20,36.82,38.16,48.21,75.0,25.0
+Baseline B (Nearest Static),200,20,40.38,42.73,54.67,70.0,30.0
+Baseline B (Nearest Static),201,20,38.06,40.46,49.61,75.0,25.0
+Baseline B (Nearest Static),202,20,41.37,40.69,59.25,65.0,35.0
+Baseline B (Nearest Static),203,20,39.95,41.2,52.6,80.0,20.0
+Baseline B (Nearest Static),204,20,36.29,39.46,43.29,75.0,25.0
+Baseline B (Nearest Static),205,20,35.54,36.06,52.12,60.0,40.0
+Baseline B (Nearest Static),206,20,39.81,40.79,51.27,75.0,25.0
+Baseline B (Nearest Static),207,20,37.29,37.98,59.55,70.0,30.0
+Baseline B (Nearest Static),208,20,39.16,38.77,51.74,75.0,25.0
+Baseline B (Nearest Static),209,20,35.63,38.06,50.29,70.0,30.0
+Baseline B (Nearest Static),210,20,35.22,38.89,48.83,70.0,30.0
+Baseline B (Nearest Static),211,20,40.83,42.7,51.22,85.0,15.0
+Baseline B (Nearest Static),212,20,33.68,38.2,46.83,60.0,40.0
+Baseline B (Nearest Static),213,20,34.33,36.88,46.34,65.0,35.0
+Baseline B (Nearest Static),214,20,40.97,40.36,51.53,85.0,15.0
+Baseline B (Nearest Static),215,20,36.66,39.55,47.96,75.0,25.0
+Baseline B (Nearest Static),216,20,33.79,38.35,44.93,55.0,45.0
+Baseline B (Nearest Static),217,20,34.14,35.75,53.55,60.0,40.0
+Baseline B (Nearest Static),218,20,37.97,39.02,50.9,80.0,20.0
+Baseline B (Nearest Static),219,20,36.83,38.31,49.4,70.0,30.0
+Baseline B (Nearest Static),220,20,39.33,41.17,55.03,75.0,25.0
+Baseline B (Nearest Static),221,20,40.67,41.22,56.65,75.0,25.0
+Baseline B (Nearest Static),222,20,35.84,37.93,51.35,55.0,45.0
+Baseline B (Nearest Static),223,20,34.03,35.16,49.13,65.0,35.0
+Baseline B (Nearest Static),224,20,39.63,39.34,52.55,70.0,30.0
+Baseline B (Nearest Static),225,20,29.82,30.27,43.19,35.0,65.0
+Baseline B (Nearest Static),226,20,35.5,40.59,47.89,65.0,35.0
+Baseline B (Nearest Static),227,20,38.71,40.17,53.98,65.0,35.0
+Baseline B (Nearest Static),228,20,39.86,39.48,53.24,75.0,25.0
+Baseline B (Nearest Static),229,20,34.48,38.14,45.62,60.0,40.0
+Baseline B (Nearest Static),230,20,33.11,33.98,45.13,65.0,35.0
+Baseline B (Nearest Static),231,20,37.08,39.27,47.1,75.0,25.0
+Baseline B (Nearest Static),232,20,31.04,29.98,46.62,50.0,50.0
+Baseline B (Nearest Static),233,20,36.45,38.15,50.43,70.0,30.0
+Baseline B (Nearest Static),234,20,40.1,41.1,58.39,75.0,25.0
+Baseline B (Nearest Static),235,20,37.2,37.02,49.86,65.0,35.0
+Baseline B (Nearest Static),236,20,35.82,40.61,45.96,75.0,25.0
+Baseline B (Nearest Static),237,20,36.6,40.05,50.31,70.0,30.0
+Baseline B (Nearest Static),238,20,39.53,38.18,58.34,75.0,25.0
+Baseline B (Nearest Static),239,20,36.01,37.52,44.69,75.0,25.0
+Baseline B (Nearest Static),240,20,37.81,37.4,54.55,75.0,25.0
+Baseline B (Nearest Static),241,20,37.19,39.47,46.83,70.0,30.0
+Baseline B (Nearest Static),242,20,37.33,36.03,65.36,60.0,40.0
+Baseline B (Nearest Static),243,20,32.92,37.05,44.33,65.0,35.0
+Baseline B (Nearest Static),244,20,43.11,41.78,61.3,80.0,20.0
+Baseline B (Nearest Static),245,20,37.01,40.84,48.52,70.0,30.0
+Baseline B (Nearest Static),246,20,37.72,41.89,53.08,65.0,35.0
+Baseline B (Nearest Static),247,20,31.4,32.38,46.47,55.0,45.0
+Baseline B (Nearest Static),248,20,35.76,39.82,52.8,70.0,30.0
+Baseline B (Nearest Static),249,20,38.01,38.16,52.73,75.0,25.0
+Baseline C (Latest Report),200,20,41.43,36.92,61.29,45.0,55.0
+Baseline C (Latest Report),201,20,43.51,42.46,64.38,45.0,55.0
+Baseline C (Latest Report),202,20,38.81,38.83,59.72,35.0,65.0
+Baseline C (Latest Report),203,20,41.49,39.27,61.61,40.0,60.0
+Baseline C (Latest Report),204,20,40.78,38.19,64.24,50.0,50.0
+Baseline C (Latest Report),205,20,34.74,31.13,57.52,30.0,70.0
+Baseline C (Latest Report),206,20,39.53,37.3,55.65,50.0,50.0
+Baseline C (Latest Report),207,20,37.6,31.39,60.76,35.0,65.0
+Baseline C (Latest Report),208,20,36.25,33.0,57.47,35.0,65.0
+Baseline C (Latest Report),209,20,36.16,34.97,55.86,40.0,60.0
+Baseline C (Latest Report),210,20,38.3,39.47,62.15,40.0,60.0
+Baseline C (Latest Report),211,20,41.96,43.68,59.84,50.0,50.0
+Baseline C (Latest Report),212,20,39.72,38.68,61.63,35.0,65.0
+Baseline C (Latest Report),213,20,35.07,32.44,55.64,40.0,60.0
+Baseline C (Latest Report),214,20,49.9,53.67,68.4,60.0,40.0
+Baseline C (Latest Report),215,20,38.74,35.44,59.98,45.0,55.0
+Baseline C (Latest Report),216,20,35.55,36.87,58.24,40.0,60.0
+Baseline C (Latest Report),217,20,34.4,32.74,53.68,30.0,70.0
+Baseline C (Latest Report),218,20,39.53,36.66,60.16,45.0,55.0
+Baseline C (Latest Report),219,20,41.06,39.06,60.37,35.0,65.0
+Baseline C (Latest Report),220,20,42.63,41.3,62.26,60.0,40.0
+Baseline C (Latest Report),221,20,42.71,42.06,61.0,55.0,45.0
+Baseline C (Latest Report),222,20,39.5,36.58,61.34,35.0,65.0
+Baseline C (Latest Report),223,20,34.79,33.07,51.53,35.0,65.0
+Baseline C (Latest Report),224,20,38.67,32.98,59.38,25.0,75.0
+Baseline C (Latest Report),225,20,37.64,34.85,60.26,30.0,70.0
+Baseline C (Latest Report),226,20,38.44,40.17,61.14,40.0,60.0
+Baseline C (Latest Report),227,20,42.62,39.56,60.07,50.0,50.0
+Baseline C (Latest Report),228,20,44.67,38.44,72.25,55.0,45.0
+Baseline C (Latest Report),229,20,39.74,37.81,63.96,40.0,60.0
+Baseline C (Latest Report),230,20,38.44,34.14,55.79,60.0,40.0
+Baseline C (Latest Report),231,20,38.79,38.0,61.78,40.0,60.0
+Baseline C (Latest Report),232,20,33.07,31.59,57.89,30.0,70.0
+Baseline C (Latest Report),233,20,38.5,39.57,56.23,30.0,70.0
+Baseline C (Latest Report),234,20,40.51,41.47,57.71,50.0,50.0
+Baseline C (Latest Report),235,20,40.09,38.28,64.33,40.0,60.0
+Baseline C (Latest Report),236,20,45.31,46.4,64.0,55.0,45.0
+Baseline C (Latest Report),237,20,35.95,36.42,51.38,30.0,70.0
+Baseline C (Latest Report),238,20,40.05,38.87,58.4,45.0,55.0
+Baseline C (Latest Report),239,20,40.63,43.3,54.18,40.0,60.0
+Baseline C (Latest Report),240,20,40.08,41.69,57.41,45.0,55.0
+Baseline C (Latest Report),241,20,37.39,36.2,58.13,40.0,60.0
+Baseline C (Latest Report),242,20,39.07,32.97,59.7,45.0,55.0
+Baseline C (Latest Report),243,20,34.76,33.67,53.52,35.0,65.0
+Baseline C (Latest Report),244,20,44.09,53.06,60.61,50.0,50.0
+Baseline C (Latest Report),245,20,37.89,36.47,55.81,35.0,65.0
+Baseline C (Latest Report),246,20,34.88,35.73,52.81,30.0,70.0
+Baseline C (Latest Report),247,20,35.78,33.23,53.66,35.0,65.0
+Baseline C (Latest Report),248,20,41.17,44.15,58.62,50.0,50.0
+Baseline C (Latest Report),249,20,39.37,36.8,58.47,50.0,50.0
+ReadyReach,200,20,33.97,30.11,58.31,40.0,60.0
+ReadyReach,201,20,37.67,42.86,53.19,50.0,50.0
+ReadyReach,202,20,36.35,38.31,54.07,35.0,65.0
+ReadyReach,203,20,36.03,35.44,57.73,40.0,60.0
+ReadyReach,204,20,34.85,34.36,58.99,50.0,50.0
+ReadyReach,205,20,29.51,26.09,57.52,30.0,70.0
+ReadyReach,206,20,36.89,34.7,55.33,55.0,45.0
+ReadyReach,207,20,32.42,20.82,60.76,35.0,65.0
+ReadyReach,208,20,33.77,25.97,58.74,35.0,65.0
+ReadyReach,209,20,35.58,31.93,68.37,50.0,50.0
+ReadyReach,210,20,33.92,30.24,62.15,40.0,60.0
+ReadyReach,211,20,37.4,42.03,60.3,50.0,50.0
+ReadyReach,212,20,37.74,36.72,67.58,40.0,60.0
+ReadyReach,213,20,32.7,30.06,58.65,50.0,50.0
+ReadyReach,214,20,45.01,44.3,65.32,60.0,40.0
+ReadyReach,215,20,37.63,41.16,60.56,55.0,45.0
+ReadyReach,216,20,33.67,38.55,52.85,55.0,45.0
+ReadyReach,217,20,29.86,26.2,51.62,30.0,70.0
+ReadyReach,218,20,35.88,35.37,55.88,50.0,50.0
+ReadyReach,219,20,31.05,29.43,47.25,40.0,60.0
+ReadyReach,220,20,37.04,36.22,58.8,55.0,45.0
+ReadyReach,221,20,36.45,39.0,58.58,40.0,60.0
+ReadyReach,222,20,39.37,35.9,62.15,40.0,60.0
+ReadyReach,223,20,36.27,40.22,52.04,55.0,45.0
+ReadyReach,224,20,36.32,35.75,63.18,40.0,60.0
+ReadyReach,225,20,37.46,30.11,63.38,40.0,60.0
+ReadyReach,226,20,35.2,41.15,59.03,45.0,55.0
+ReadyReach,227,20,39.09,38.27,57.8,60.0,40.0
+ReadyReach,228,20,42.12,39.48,72.25,65.0,35.0
+ReadyReach,229,20,38.58,33.97,62.21,50.0,50.0
+ReadyReach,230,20,32.75,33.06,55.79,55.0,45.0
+ReadyReach,231,20,37.93,38.9,61.78,55.0,45.0
+ReadyReach,232,20,27.42,30.41,45.33,30.0,70.0
+ReadyReach,233,20,37.06,36.89,56.11,35.0,65.0
+ReadyReach,234,20,39.03,37.12,61.88,60.0,40.0
+ReadyReach,235,20,38.6,42.1,58.12,55.0,45.0
+ReadyReach,236,20,41.24,44.72,64.0,60.0,40.0
+ReadyReach,237,20,34.57,39.01,55.89,50.0,50.0
+ReadyReach,238,20,35.98,31.81,61.99,45.0,55.0
+ReadyReach,239,20,34.47,35.02,52.46,35.0,65.0
+ReadyReach,240,20,38.02,36.67,57.41,50.0,50.0
+ReadyReach,241,20,34.21,31.3,58.16,50.0,50.0
+ReadyReach,242,20,35.18,30.59,59.48,45.0,55.0
+ReadyReach,243,20,31.14,28.52,50.55,40.0,60.0
+ReadyReach,244,20,40.23,39.02,60.22,50.0,50.0
+ReadyReach,245,20,35.45,33.33,54.87,50.0,50.0
+ReadyReach,246,20,32.2,27.67,59.12,30.0,70.0
+ReadyReach,247,20,30.61,30.47,54.13,50.0,50.0
+ReadyReach,248,20,38.95,40.04,58.73,65.0,35.0
+ReadyReach,249,20,37.68,38.15,61.21,45.0,55.0

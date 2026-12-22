@@ -1,0 +1,107 @@
+simulated: true
+run_id: full_eval
+preset: full_eval
+train_seeds:
+- 100
+- 101
+- 102
+- 103
+- 104
+- 105
+- 106
+- 107
+- 108
+- 109
+- 110
+- 111
+- 112
+- 113
+- 114
+- 115
+- 116
+- 117
+- 118
+- 119
+eval_seeds:
+- 200
+- 201
+- 202
+- 203
+- 204
+- 205
+- 206
+- 207
+- 208
+- 209
+- 210
+- 211
+- 212
+- 213
+- 214
+- 215
+- 216
+- 217
+- 218
+- 219
+- 220
+- 221
+- 222
+- 223
+- 224
+- 225
+- 226
+- 227
+- 228
+- 229
+- 230
+- 231
+- 232
+- 233
+- 234
+- 235
+- 236
+- 237
+- 238
+- 239
+- 240
+- 241
+- 242
+- 243
+- 244
+- 245
+- 246
+- 247
+- 248
+- 249
+cases_per_seed: 20
+total_held_out_cases: 1000
+backup_assumption: Backup hospital is assumed to accept unless backup_rejection_rate
+  > 0 (tested explicitly in sensitivity_results.csv).
+tuning_discipline: "readyreach_v4 scoring parameters were NOT tuned on held-out evaluation\
+  \ seeds 200\u2013249."
+parameters:
+  report_interval_minutes: 12.0
+  reporting_delay_minutes: 4.0
+  missing_report_rate: 0.14
+  false_positive_rate: 0.08
+  false_negative_rate: 0.03
+  comm_outage_rate: 0.1
+  portal_response_delay_minutes: 2.0
+  hospital_ack_rate: 0.78
+  hospital_outage_rate: 0.18
+  diversion_prob_base: 0.1
+  background_demand_rate: 0.35
+  resource_scarcity_scale: 1.0
+  mid_drive_flip_prob: 0.09
+  traffic_multiplier: 1.0
+  flood_severity_minutes: 4.0
+  eta_noise_std_fraction: 0.12
+  backup_rejection_rate: 0.0
+  age_risk_ceiling_override: null
+  stale_eta_tolerance_override: null
+  include_warmup_history: true
+  warmup_cases_per_hospital: 12
+  mean_interarrival_minutes: 7.0
+  no_backup_escalation_minutes: 30.0
+  turnaround_minutes: 10.0
+  bootstrap_resamples: 2000

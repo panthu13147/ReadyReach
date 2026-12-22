@@ -1,0 +1,7 @@
+strategy,n_cases,n_seeds,mean_t2t_min,mean_t2t_ci_low,mean_t2t_ci_high,median_t2t_min,p90_t2t_min,redirections_per_100,redirections_ci_low,redirections_ci_high,total_secondary_delay_min,mean_secondary_delay_min,pct_ready_at_arrival,pct_fresh_at_dispatch,no_eligible_rate_pct,backup_rejected_count,avg_serial_queue_min
+ReadyReach (Full),1000,50,35.85,34.87,36.77,35.55,59.66,46.7,44.1,49.3,11701.71,11.7,53.3,36.4,5.4,0,2.45
+no_freshness,1000,50,35.81,34.72,36.87,32.83,60.5,40.4,37.8,43.1,10875.8,10.88,59.6,38.8,9.5,0,2.37
+no_ledger,1000,50,35.69,34.8,36.57,35.42,59.3,47.0,44.3,49.7,11722.54,11.72,53.0,36.1,5.3,0,2.45
+no_prep_ack,1000,50,39.48,38.64,40.26,37.8,60.18,46.4,43.9,48.8,11623.25,11.62,53.6,36.4,5.4,0,2.45
+no_monsoon_routing,1000,50,36.59,35.68,37.53,35.42,60.87,44.9,42.3,47.7,11376.72,11.38,55.1,43.0,5.4,0,2.56
+no_reliability,1000,50,36.04,35.13,36.92,35.29,60.01,46.5,43.9,49.1,11682.91,11.68,53.5,37.1,5.4,0,2.47

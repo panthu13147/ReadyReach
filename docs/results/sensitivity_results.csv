@@ -1,0 +1,95 @@
+parameter,parameter_label,value,strategy,n_cases,mean_t2t_min,p90_t2t_min,redirections_per_100,pct_ready_at_arrival
+reporting_delay_minutes,Reporting delay (min),0.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+reporting_delay_minutes,Reporting delay (min),0.0,ReadyReach,120,34.67,59.46,38.33,61.67
+reporting_delay_minutes,Reporting delay (min),5.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+reporting_delay_minutes,Reporting delay (min),5.0,ReadyReach,120,34.64,58.69,40.83,59.17
+reporting_delay_minutes,Reporting delay (min),15.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+reporting_delay_minutes,Reporting delay (min),15.0,ReadyReach,120,36.93,56.37,59.17,40.83
+reporting_delay_minutes,Reporting delay (min),30.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+reporting_delay_minutes,Reporting delay (min),30.0,ReadyReach,120,36.51,55.12,66.67,33.33
+missing_report_rate,Missing-report rate,0.0,Baseline C (Latest Report),120,39.78,60.52,39.17,60.83
+missing_report_rate,Missing-report rate,0.0,ReadyReach,120,34.81,59.34,41.67,58.33
+missing_report_rate,Missing-report rate,0.15,Baseline C (Latest Report),120,38.57,60.29,46.67,53.33
+missing_report_rate,Missing-report rate,0.15,ReadyReach,120,34.6,58.49,45.83,54.17
+missing_report_rate,Missing-report rate,0.35,Baseline C (Latest Report),120,39.56,62.09,45.83,54.17
+missing_report_rate,Missing-report rate,0.35,ReadyReach,120,38.19,62.49,50.83,49.17
+missing_report_rate,Missing-report rate,0.6,Baseline C (Latest Report),120,39.67,59.46,56.67,43.33
+missing_report_rate,Missing-report rate,0.6,ReadyReach,120,36.22,57.27,56.67,43.33
+false_positive_rate,False-positive rate,0.0,Baseline C (Latest Report),120,38.76,58.96,33.33,66.67
+false_positive_rate,False-positive rate,0.0,ReadyReach,120,33.81,58.91,35.0,65.0
+false_positive_rate,False-positive rate,0.08,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+false_positive_rate,False-positive rate,0.08,ReadyReach,120,34.52,58.92,38.33,61.67
+false_positive_rate,False-positive rate,0.2,Baseline C (Latest Report),120,38.89,58.71,40.0,60.0
+false_positive_rate,False-positive rate,0.2,ReadyReach,120,34.43,58.46,40.0,60.0
+false_positive_rate,False-positive rate,0.35,Baseline C (Latest Report),120,38.94,58.46,44.17,55.83
+false_positive_rate,False-positive rate,0.35,ReadyReach,120,35.98,60.33,46.67,53.33
+false_negative_rate,False-negative rate,0.0,Baseline C (Latest Report),120,37.43,58.69,31.67,68.33
+false_negative_rate,False-negative rate,0.0,ReadyReach,120,34.27,58.69,39.17,60.83
+false_negative_rate,False-negative rate,0.05,Baseline C (Latest Report),120,39.49,59.06,37.5,62.5
+false_negative_rate,False-negative rate,0.05,ReadyReach,120,35.01,58.92,39.17,60.83
+false_negative_rate,False-negative rate,0.15,Baseline C (Latest Report),120,42.97,60.59,46.67,53.33
+false_negative_rate,False-negative rate,0.15,ReadyReach,120,36.4,59.16,40.83,59.17
+false_negative_rate,False-negative rate,0.25,Baseline C (Latest Report),120,46.38,60.8,57.5,42.5
+false_negative_rate,False-negative rate,0.25,ReadyReach,120,39.15,60.26,47.5,52.5
+hospital_outage_rate,Hospital outage rate,0.05,Baseline C (Latest Report),120,33.24,57.07,26.67,73.33
+hospital_outage_rate,Hospital outage rate,0.05,ReadyReach,120,29.45,55.51,26.67,73.33
+hospital_outage_rate,Hospital outage rate,0.18,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+hospital_outage_rate,Hospital outage rate,0.18,ReadyReach,120,34.52,58.92,38.33,61.67
+hospital_outage_rate,Hospital outage rate,0.3,Baseline C (Latest Report),120,41.52,61.83,48.33,51.67
+hospital_outage_rate,Hospital outage rate,0.3,ReadyReach,120,37.52,60.76,50.83,49.17
+hospital_outage_rate,Hospital outage rate,0.45,Baseline C (Latest Report),120,48.34,61.33,66.67,33.33
+hospital_outage_rate,Hospital outage rate,0.45,ReadyReach,120,44.4,63.71,67.5,32.5
+traffic_multiplier,Traffic multiplier,0.9,Baseline C (Latest Report),120,36.85,57.86,38.33,61.67
+traffic_multiplier,Traffic multiplier,0.9,ReadyReach,120,32.68,56.86,39.17,60.83
+traffic_multiplier,Traffic multiplier,1.15,Baseline C (Latest Report),120,41.96,63.05,36.67,63.33
+traffic_multiplier,Traffic multiplier,1.15,ReadyReach,120,38.4,64.27,40.83,59.17
+traffic_multiplier,Traffic multiplier,1.4,Baseline C (Latest Report),120,48.6,77.21,40.0,60.0
+traffic_multiplier,Traffic multiplier,1.4,ReadyReach,120,45.0,75.55,43.33,56.67
+traffic_multiplier,Traffic multiplier,1.7,Baseline C (Latest Report),120,55.33,81.34,45.83,54.17
+traffic_multiplier,Traffic multiplier,1.7,ReadyReach,120,53.4,83.55,50.83,49.17
+flood_severity_minutes,Flood severity (min),0.0,Baseline C (Latest Report),120,38.2,58.92,36.67,63.33
+flood_severity_minutes,Flood severity (min),0.0,ReadyReach,120,33.91,58.69,38.33,61.67
+flood_severity_minutes,Flood severity (min),4.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+flood_severity_minutes,Flood severity (min),4.0,ReadyReach,120,34.52,58.92,38.33,61.67
+flood_severity_minutes,Flood severity (min),10.0,Baseline C (Latest Report),120,39.85,59.06,36.67,63.33
+flood_severity_minutes,Flood severity (min),10.0,ReadyReach,120,35.39,58.92,38.33,61.67
+flood_severity_minutes,Flood severity (min),18.0,Baseline C (Latest Report),120,41.14,60.8,36.67,63.33
+flood_severity_minutes,Flood severity (min),18.0,ReadyReach,120,36.51,58.92,39.17,60.83
+background_demand_rate,Background demand (/min),0.1,Baseline C (Latest Report),120,35.79,57.09,34.17,65.83
+background_demand_rate,Background demand (/min),0.1,ReadyReach,120,33.81,57.06,43.33,56.67
+background_demand_rate,Background demand (/min),0.35,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+background_demand_rate,Background demand (/min),0.35,ReadyReach,120,34.52,58.92,38.33,61.67
+background_demand_rate,Background demand (/min),0.65,Baseline C (Latest Report),120,44.13,62.94,50.0,50.0
+background_demand_rate,Background demand (/min),0.65,ReadyReach,120,39.45,62.94,51.67,48.33
+background_demand_rate,Background demand (/min),1.0,Baseline C (Latest Report),120,46.56,64.03,47.5,52.5
+background_demand_rate,Background demand (/min),1.0,ReadyReach,120,42.56,63.01,53.33,46.67
+resource_scarcity_scale,Resource capacity scale,0.5,Baseline C (Latest Report),120,43.43,62.63,54.17,45.83
+resource_scarcity_scale,Resource capacity scale,0.5,ReadyReach,120,40.17,61.03,54.17,45.83
+resource_scarcity_scale,Resource capacity scale,0.75,Baseline C (Latest Report),120,39.67,58.95,39.17,60.83
+resource_scarcity_scale,Resource capacity scale,0.75,ReadyReach,120,36.67,60.53,43.33,56.67
+resource_scarcity_scale,Resource capacity scale,1.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+resource_scarcity_scale,Resource capacity scale,1.0,ReadyReach,120,34.52,58.92,38.33,61.67
+resource_scarcity_scale,Resource capacity scale,1.5,Baseline C (Latest Report),120,37.35,60.31,31.67,68.33
+resource_scarcity_scale,Resource capacity scale,1.5,ReadyReach,120,33.96,59.55,36.67,63.33
+age_risk_ceiling_override,Risk weight ceiling,0.15,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+age_risk_ceiling_override,Risk weight ceiling,0.15,ReadyReach,120,34.55,58.92,38.33,61.67
+age_risk_ceiling_override,Risk weight ceiling,0.3,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+age_risk_ceiling_override,Risk weight ceiling,0.3,ReadyReach,120,34.55,58.92,38.33,61.67
+age_risk_ceiling_override,Risk weight ceiling,0.45,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+age_risk_ceiling_override,Risk weight ceiling,0.45,ReadyReach,120,34.52,58.92,38.33,61.67
+age_risk_ceiling_override,Risk weight ceiling,0.75,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+age_risk_ceiling_override,Risk weight ceiling,0.75,ReadyReach,120,34.68,58.92,40.0,60.0
+stale_eta_tolerance_override,Stale ETA tolerance (min),0.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+stale_eta_tolerance_override,Stale ETA tolerance (min),0.0,ReadyReach,120,34.14,58.92,37.5,62.5
+stale_eta_tolerance_override,Stale ETA tolerance (min),6.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+stale_eta_tolerance_override,Stale ETA tolerance (min),6.0,ReadyReach,120,34.41,58.92,38.33,61.67
+stale_eta_tolerance_override,Stale ETA tolerance (min),12.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+stale_eta_tolerance_override,Stale ETA tolerance (min),12.0,ReadyReach,120,34.52,58.92,38.33,61.67
+stale_eta_tolerance_override,Stale ETA tolerance (min),20.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+stale_eta_tolerance_override,Stale ETA tolerance (min),20.0,ReadyReach,120,34.53,58.92,35.0,65.0
+backup_rejection_rate,Backup rejection rate,0.0,Baseline C (Latest Report),120,38.88,59.06,36.67,63.33
+backup_rejection_rate,Backup rejection rate,0.0,ReadyReach,120,34.52,58.92,38.33,61.67
+backup_rejection_rate,Backup rejection rate,0.1,Baseline C (Latest Report),120,39.88,61.43,36.67,63.33
+backup_rejection_rate,Backup rejection rate,0.1,ReadyReach,120,35.27,61.43,38.33,61.67
+backup_rejection_rate,Backup rejection rate,0.25,Baseline C (Latest Report),120,40.88,64.03,36.67,63.33
+backup_rejection_rate,Backup rejection rate,0.25,ReadyReach,120,36.27,64.03,38.33,61.67
