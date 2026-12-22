@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from readyreach import EngineConfig
 
 from .api import config as config_api
@@ -94,10 +97,11 @@ def create_app(
         ),
         lifespan=lifespan,
     )
+    allow_creds = "*" not in cfg_settings.allowed_origins
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(cfg_settings.allowed_origins),
-        allow_credentials=True,
+        allow_credentials=allow_creds,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -109,6 +113,26 @@ def create_app(
     app.include_router(incidents_api.router)
     app.include_router(simulation_api.router)
     app.include_router(ws_api.router)
+
+    # Optional single-container SPA serving (enabled when SERVE_STATIC=true).
+    if cfg_settings.serve_static and cfg_settings.static_dir.is_dir():
+        dist_dir: Path = cfg_settings.static_dir.resolve()
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa(full_path: str):
+            # Never swallow API, WebSocket, or OpenAPI documentation paths.
+            if full_path.startswith(("api/", "ws/", "docs", "redoc", "openapi.json")):
+                from fastapi import HTTPException
+
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (dist_dir / full_path).resolve()
+            if full_path and candidate.is_file() and candidate.is_relative_to(dist_dir):
+                return FileResponse(candidate)
+            return FileResponse(dist_dir / "index.html")
+
     return app
 
 

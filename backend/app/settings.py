@@ -51,6 +51,8 @@ class Settings:
     sim_default_scenario: str
     sim_default_seed: int
     sim_start_utc: datetime
+    serve_static: bool = False
+    static_dir: Path = REPO_ROOT / "frontend" / "dist"
 
 
 def load_settings() -> Settings:
@@ -86,4 +88,6 @@ def load_settings() -> Settings:
         sim_default_scenario=os.getenv("SIM_DEFAULT_SCENARIO", "canonical_stroke_monsoon"),
         sim_default_seed=int(os.getenv("SIM_DEFAULT_SEED", "2026")),
         sim_start_utc=parse_utc(os.getenv("SIM_START_UTC", "2026-12-21T13:00:00Z")),
+        serve_static=os.getenv("SERVE_STATIC", "false").lower() == "true",
+        static_dir=_resolve(os.getenv("STATIC_DIR", "frontend/dist")),
     )
