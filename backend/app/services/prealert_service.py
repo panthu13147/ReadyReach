@@ -20,8 +20,9 @@ ALLOWED_PREALERT_TRANSITIONS: dict[str, set[str]] = {
     "PREPARING": {"PREPARING", "READY", "DECLINED", "TIMED_OUT"},
     # READY cannot transition directly to DECLINED or regress; use diversion or resource outage.
     "READY": {"READY"},
+    # DECLINED and TIMED_OUT are terminal for that pre-alert; retrying requires a distinct resend.
     "DECLINED": {"DECLINED"},
-    "TIMED_OUT": {"RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED", "TIMED_OUT"},
+    "TIMED_OUT": {"TIMED_OUT"},
 }
 
 
@@ -108,6 +109,8 @@ def create_prealert(
         if hospital_id in rec["routes"]:
             card["eta_interval"] = rec["routes"][hospital_id]["eta_interval"]
 
+        prev_pa = repo.get_prealert(incident_id, hospital_id)
+        prev_status = prev_pa["status"].upper() if prev_pa else None
         prealert = {
             "incident_id": incident_id,
             "hospital_id": hospital_id,
@@ -149,12 +152,17 @@ def create_prealert(
                         repo.upsert_confirmation(conf)
                         confirmations_created.append(conf)
 
+        resend_suffix = (
+            f" (new attempt after {prev_status})"
+            if prev_status in {"DECLINED", "TIMED_OUT"}
+            else ""
+        )
         event = repo.append_event(
             event_id=evt_id,
             sim_now=now_iso,
             actor_role=actor_role,
             event_type="PREALERT_SENT",
-            summary=f"Pre-alert sent to {hospital_id} for {incident_id}"
+            summary=f"Pre-alert sent to {hospital_id} for {incident_id}{resend_suffix}"
             + (
                 f" (+{len(confirmations_created)} stale-resource ping(s))"
                 if confirmations_created
@@ -162,7 +170,11 @@ def create_prealert(
             ),
             incident_id=incident_id,
             hospital_id=hospital_id,
-            payload={"confirmations_created": [c["request_id"] for c in confirmations_created]},
+            payload={
+                "confirmations_created": [c["request_id"] for c in confirmations_created],
+                "previous_status": prev_status,
+                "is_resend": prev_status in {"DECLINED", "TIMED_OUT"},
+            },
         )
 
     if event is not None:
@@ -234,6 +246,12 @@ def record_hospital_response(
                     f"Case {incident_id} at {hospital_id} is READY and cannot transition directly "
                     f"to {target_status}. Trigger hospital diversion or report a required resource "
                     "unavailable to re-evaluate and promote the next backup."
+                )
+            elif current_status in {"DECLINED", "TIMED_OUT"}:
+                msg = (
+                    f"Pre-alert for {incident_id} at {hospital_id} is {current_status} (terminal) "
+                    f"and cannot transition directly to {target_status}. Send a new pre-alert "
+                    "from the Dispatcher Console to start a fresh attempt."
                 )
             else:
                 msg = (

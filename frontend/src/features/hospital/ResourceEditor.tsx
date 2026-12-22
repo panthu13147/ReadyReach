@@ -82,7 +82,7 @@ export function ResourceEditor({
           <h2 className="ops-section-label text-slate-200">
             Resource Availability Ledger &mdash; {hospital.hospital_id}
           </h2>
-          <span className="font-mono text-[9.5px] text-slate-500">
+          <span className="font-mono text-[9.5px] text-slate-400">
             ({Object.keys(config.resources).length} YAML definitions)
           </span>
         </div>
@@ -135,7 +135,7 @@ export function ResourceEditor({
       {/* Structured ED Resource Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[11px]">
-          <thead className="border-b border-[#1e2a3d] bg-[#090e16] font-mono text-[9.5px] tracking-wider text-slate-500 uppercase">
+          <thead className="border-b border-[#1e2a3d] bg-[#090e16] font-mono text-[9.5px] tracking-wider text-slate-400 uppercase">
             <tr>
               <th className="px-3.5 py-2 font-medium">Resource / Type</th>
               <th className="px-2 py-2 font-medium">Freshness</th>
@@ -167,7 +167,7 @@ export function ResourceEditor({
                       <span className="font-semibold text-white">
                         {humanizeKey(res.resource_id)}
                       </span>
-                      <span className="font-mono text-[9px] text-slate-500 uppercase">
+                      <span className="font-mono text-[9.5px] text-slate-400 uppercase">
                         {res.kind}
                       </span>
                     </div>
@@ -209,9 +209,9 @@ export function ResourceEditor({
                     )}
                   </td>
 
-                  <td className="px-2 py-2 font-mono text-[10px] text-slate-400">
+                  <td className="px-2 py-2 font-mono text-[10px] text-slate-300">
                     {res.source_tier ?? '—'}{' '}
-                    <span className="text-slate-600">&bull;</span>{' '}
+                    <span className="text-slate-500">&bull;</span>{' '}
                     {res.observed_at ? formatShortTime(res.observed_at) : 'never'}
                   </td>
 

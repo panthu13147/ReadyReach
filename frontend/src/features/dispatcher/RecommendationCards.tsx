@@ -129,7 +129,7 @@ export function RecommendationCards({
               {/* Tabular inline metrics — zero nested box soup */}
               <div className="mt-2.5 grid grid-cols-3 divide-x divide-[#1e2a3d] border-y border-[#1e2a3d] py-1.5">
                 <div className="pr-2">
-                  <span className="block text-[9px] tracking-[0.05em] text-slate-500 uppercase">
+                  <span className="block text-[9px] tracking-[0.05em] text-slate-400 uppercase">
                     RA-T2T
                   </span>
                   <span
@@ -142,7 +142,7 @@ export function RecommendationCards({
                   </span>
                 </div>
                 <div className="px-2">
-                  <span className="block text-[9px] tracking-[0.05em] text-slate-500 uppercase">
+                  <span className="block text-[9px] tracking-[0.05em] text-slate-400 uppercase">
                     ETA Range
                   </span>
                   <span className="font-mono text-[12px] font-semibold text-white tabular-nums">
@@ -153,7 +153,7 @@ export function RecommendationCards({
                   </span>
                 </div>
                 <div className="pl-2">
-                  <span className="block text-[9px] tracking-[0.05em] text-slate-500 uppercase">
+                  <span className="block text-[9px] tracking-[0.05em] text-slate-400 uppercase">
                     Risk (h.)
                   </span>
                   <span
@@ -265,6 +265,7 @@ export function RecommendationCards({
                   type="button"
                   disabled={busyPreAlertHospitalId === cand.hospital_id}
                   onClick={() => onSendPreAlert(cand.hospital_id)}
+                  title="Sends a pre-alert and stale-resource confirmation ping to this hospital"
                   className="rounded-[2px] border border-[#d99b38]/45 bg-[#d99b38]/12 px-2 py-[2px] text-[10px] font-medium text-[#f0b95a] transition hover:bg-[#d99b38]/22 disabled:opacity-50"
                 >
                   Ping Confirm
@@ -284,9 +285,9 @@ export function RecommendationCards({
 
       {/* Engine advisories */}
       {recommendation.warnings.length > 0 && (
-        <div className="border-l-2 border-[#d99b38]/70 bg-[#101724] px-3 py-1.5">
+        <div className="border-y border-l-2 border-[#1e2a3d] border-l-[#d99b38] bg-[#1a160e] px-3 py-1.5">
           {recommendation.warnings.map((w, idx) => (
-            <p key={idx} className="flex items-start gap-1.5 text-[10.5px] text-amber-100/90">
+            <p key={idx} className="flex items-start gap-1.5 text-[10.5px] text-amber-100">
               <AlertTriangle
                 className="mt-0.5 h-3 w-3 shrink-0 text-[#f0b95a]"
                 aria-hidden="true"

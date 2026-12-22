@@ -9,6 +9,7 @@
 - **No diagnosis & no autonomous dispatch:** The system never diagnoses conditions and never dispatches an ambulance autonomously. Human dispatchers and clinicians retain full decision authority and can log manual overrides (engine Plan A remains visible in the audit log).
 - **Do not delay ambulance movement:** Real-world crews must never wait on-scene for a hospital portal confirmation; existing emergency protocols govern movement when feeds are stale or unreachable.
 - **No guaranteed bed reservation:** `ACCEPTED` reflects intent/acknowledgement only. It does **not** lock a bed or reduce baseline preparation time until `PREPARING` starts.
+- **Terminal pre-alert states & confirmation separation:** `DECLINED` and `TIMED_OUT` are terminal for that pre-alert attempt (progression buttons lock and direct transitions return `409 INVALID_PREALERT_TRANSITION`); retrying requires a distinct resent/new pre-alert event. `READY → DECLINED` is likewise blocked — post-`READY` unavailability must flow through a separate diversion or resource-outage event. Stale-resource confirmation pings remain distinct from full patient handover pre-alerts.
 - **Illustrative pathways:** The six YAML pathways (`STROKE`, `STEMI`, `CARDIAC_ARREST`, `TRAUMA`, `OBSTETRIC`, `PAEDIATRIC`) are engineering fixtures requiring emergency-physician and ambulance medical-director sign-off before real use.
 
 ---
@@ -29,15 +30,15 @@
 - **No live GraphHopper server installed:** Local Java/GraphHopper is deferred. `DemoRouteProvider` is the default, while `GraphHopperRouteProvider` is implemented behind env config with mocked tests and automatic cached fallback.
 - **Demo persistence & concurrency:** Default SQLite repository and `readyreach_v4`'s in-memory `InboundLedger` are single-process demo components. Production deployment requires atomic multi-user DB transactions (`PostgreSQL/PostGIS`).
 - **Simulated role switching:** The Dispatcher / `H1–H4` / Sim Operator role selector is a demo UI switcher, **not real authentication or authorization**.
-- **Privacy & regulatory readiness:** Only synthetic pseudonymous cases and age bands are processed. This design follows privacy-by-design principles intended to align with applicable Indian DPDP Act considerations, but **does not claim legal compliance**; real-world deployment requires legal, institutional, and clinical ethics review.
+- **Privacy & regulatory design considerations:** Only synthetic pseudonymous cases and age bands are processed. Architecture choices follow privacy-by-design and data-minimisation principles inspired by **DPDP Act 2023** considerations, but this prototype **does not claim formal legal compliance**; real-world deployment requires legal, institutional, and clinical ethics review.
 
 ---
 
 ## 4. Presentation Template & Environment Advisories
 
-- **Official Singularity 2.0 PPTX template:** No official hackathon PowerPoint template file was present in the repository. `docs/ReadyReach_Mumbai_Presentation.pptx` is a complete, editable 12-slide presentation draft built from the project's dark-navy/gold visual system; if organizers supply an official slide master template, transfer content directly into those master layouts before final upload.
+- **Official Singularity 2.0 PPTX template:** No official hackathon PowerPoint template file was present in the repository. `docs/ReadyReach_Mumbai_Final_Presentation.pptx` is a complete, editable 12-slide presentation draft built from the project's dark-navy/gold visual system; if organizers supply an official slide master template, transfer content directly into those master layouts before final upload.
 - **Known non-blocking tool warnings (documented without destructive upgrades):**
   - **Starlette / FastAPI test warning:** `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.` (test-only client warning; runtime unaffected).
   - **Node 26 Vitest warning:** `ExperimentalWarning: localStorage is not available because --localstorage-file was not provided` (shimmed cleanly in `frontend/src/test/setup.ts`).
-  - **Vite bundle size notice:** Main JS chunk exceeds `500 kB` due to bundled Leaflet + Recharts libraries (normal for single-bundle hackathon demo).
+  - **Bundle splitting:** Safe `manualChunks` configuration splits Leaflet, Recharts/D3, and Lucide icons into dedicated vendor chunks in `frontend/vite.config.ts` without upgrading packages.
   - **npm advisories:** `npm audit --omit=dev` reports **0 production vulnerabilities**. Full `npm audit` reports **5 dev-only test-tooling advisories** (1 moderate `@vitest/mocker`, 2 high `parse5` via `jsdom`, 2 critical `tinypool` via `vitest`); all fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`) and were intentionally not applied.

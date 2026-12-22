@@ -60,12 +60,12 @@ export function EventTimeline({ events, overrides }: EventTimelineProps) {
                   <span className="font-mono text-[9.5px] font-semibold tracking-wide text-slate-300">
                     {evt.event_type}
                   </span>
-                  <span className="shrink-0 font-mono text-[9.5px] text-slate-500 tabular-nums">
+                  <span className="shrink-0 font-mono text-[9.5px] text-slate-400 tabular-nums">
                     {formatShortTime(evt.sim_now)}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[10.5px] leading-snug text-slate-200">{evt.summary}</p>
-                <p className="font-mono text-[9px] text-slate-500">{evt.actor_role}</p>
+                <p className="font-mono text-[9px] text-slate-400">{evt.actor_role}</p>
               </li>
             );
           })}

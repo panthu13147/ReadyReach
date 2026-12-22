@@ -1,6 +1,8 @@
 # ReadyReach Mumbai
 
-**Singularity 2.0 Hackathon** — Advisory readiness-aware ambulance-to-hospital coordination & Shadow Plan B prototype for Mumbai-style emergency scenarios.
+**Singularity 2.0 Hackathon** — *The right hospital, with the right resources, at the right time.*
+
+Advisory readiness-aware ambulance-to-hospital coordination & Shadow Plan B prototype for Mumbai-style emergency scenarios.
 
 > **SIMULATED PROTOTYPE:** All hospital locations (`H1–H4`), capabilities, ICU/CT/team capacities, patient handover cards, flood polygons, traffic multipliers, and 1,000-case simulation metrics are **fictional and synthetic**. ReadyReach is advisory decision support only — not a live 108/BMC dispatch platform, medical device, diagnostic tool, or guaranteed bed-reservation system.
 
@@ -11,7 +13,7 @@
 - **Preserved Python Matching Engine (`readyreach_v4/`):** Untouched 3-stage matching engine (Classify → Filter → Rank) with config-driven YAML pathways (`STROKE`, `STEMI`, `CARDIAC_ARREST`, `TRAUMA`, `OBSTETRIC`, `PAEDIATRIC`), smooth TTL freshness risk heuristic `R_h ∈ [0, 1]`, stale-essential guardrails, serial queue wait (`CT`, `OT`), and post-snapshot consumable demand ledger (`ICU`, ventilators, O-neg blood).
 - **Three Connected Operations Consoles (`frontend/`):**
   1. **Dispatcher Console:** Corridor Map (Leaflet OSM + local GeoJSON/SVG fallback), Plan A/B/C hairline matrix, Reserve/Excluded strips, Score Breakdown (`RA-T2T`), live resource TTL ledger, Audit Timeline, Pre-Alerts, and logged manual overrides.
-  2. **Hospital Console:** Scoped demo-role desk (`H1–H4`), incoming emergency queue, pseudonymous handover card, strict pre-alert workflow (`RECEIVED → ACCEPTED → PREPARING → READY`, plus `DECLINED` / `TIMED_OUT`; direct `READY → DECLINED` returns `409`), confirmation inbox, and tabular Resource Availability Ledger.
+  2. **Hospital Console:** Scoped demo-role desk (`H1–H4`), incoming emergency queue, pseudonymous handover card, strict pre-alert workflow (`RECEIVED → ACCEPTED → PREPARING → READY`; terminal `DECLINED` / `TIMED_OUT` and locked `READY → DECLINED` return `409`), separate stale-resource confirmation inbox, and tabular Resource Availability Ledger.
   3. **Simulation Control & Evaluation Results:** Deterministic scenario reset, Kurla/Hindmata flood polygons, traffic regimes, outages, timeouts, diversion, clock stepping, reporting lag, offline UUID queue/conflict sync, simultaneous-incident herding checks, and an interactive report viewer for `full_eval` (`n = 1,000`).
 - **Independent Ground-Truth Simulator (`simulator/`):** Strict `TruthState` / `ObservationProcess` isolation comparing Baselines A/B/C vs ReadyReach, 5 ablations, 12 sensitivity sweeps, and paired cluster-bootstrap 95% CIs across 50 shared held-out seeds (`200–249`).
 
@@ -79,10 +81,10 @@ cd frontend; npm run typecheck; npm run lint; npm run test -- --run; npm run bui
 - [`docs/architecture.md`](docs/architecture.md) — System design, RouteProvider, WebSocket/offline resilience, API surface
 - [`docs/data_dictionary.md`](docs/data_dictionary.md) — Real vs. simulated table, H1–H4 fixtures, 6 YAML pathways, 18 resources
 - [`docs/simulation_methodology.md`](docs/simulation_methodology.md) — Ground-truth isolation, paired seed CIs, ablations, honest trade-offs
-- [`docs/demo_script.md`](docs/demo_script.md) — 5-minute judge walkthrough
+- [`docs/demo_script.md`](docs/demo_script.md) — 60–90-second rehearsable judge demonstration script
 - [`docs/limitations.md`](docs/limitations.md) — Safety, heuristic risk, infrastructure, privacy & template notes
 - [`docs/results/`](docs/results/) — Tracked `full_eval` CSV/JSON/YAML outputs & 6 `SIMULATED RESULTS` PNG charts
-- [`docs/ReadyReach_Mumbai_Presentation.pptx`](docs/ReadyReach_Mumbai_Presentation.pptx) — Editable 12-slide presentation draft (built by `docs/build_presentation.py`)
+- [`docs/ReadyReach_Mumbai_Final_Presentation.pptx`](docs/ReadyReach_Mumbai_Final_Presentation.pptx) — Editable 12-slide final presentation draft (built by `docs/build_presentation.py`; transfer to official Singularity 2.0 template master if supplied)
 
 ## License
 

@@ -305,4 +305,51 @@ describe('HospitalConsoleView', () => {
       });
     });
   });
+
+  it('disables all progression controls on terminal TIMED_OUT and DECLINED pre-alerts', () => {
+    for (const terminalStatus of ['TIMED_OUT', 'DECLINED'] as const) {
+      const { unmount } = render(
+        <HospitalConsoleView
+          config={MOCK_CONFIG}
+          hospitalId="H1"
+          hospital={{
+            ...MOCK_HOSPITAL,
+            hospital_id: 'H1',
+            incoming_prealerts: [
+              {
+                ...MOCK_HOSPITAL.incoming_prealerts[0],
+                hospital_id: 'H1',
+                status: terminalStatus,
+              },
+            ],
+          }}
+          loading={false}
+          error={null}
+          simNow="2026-12-21T13:00:00Z"
+          onRetry={vi.fn()}
+          onStateMutated={vi.fn().mockResolvedValue(undefined)}
+        />,
+      );
+
+      for (const label of [
+        /Mark Received/i,
+        /Accept Case/i,
+        /^Preparing$/i,
+        /Mark Ready/i,
+        /^Timed Out$/i,
+        /^Decline$/i,
+      ]) {
+        expect(screen.getByRole('button', { name: label })).toBeDisabled();
+      }
+      expect(
+        screen.getByTestId(
+          terminalStatus === 'TIMED_OUT' ? 'timed-out-lock-notice' : 'declined-lock-notice',
+        ),
+      ).toHaveTextContent(/send a new pre-alert/i);
+      expect(screen.getByTestId('confirmation-inbox')).toHaveTextContent(
+        /separate from patient handover/i,
+      );
+      unmount();
+    }
+  });
 });

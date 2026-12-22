@@ -125,3 +125,14 @@ Active flood polygons add `+2.0 min` upper uncertainty in addition to corridor d
 | `ablation_results.csv` | Full ReadyReach vs 5 single-feature ablations (`n = 1,000` each) |
 | `sensitivity_results.csv` | `94` rows across 12 one-at-a-time sweeps on training seeds `100–107` (`120` cases/pt) |
 | `*.png` (6 charts) | Slide-ready matplotlib charts stamped `SIMULATED RESULTS`, `n`, and seed/grid range |
+
+---
+
+## 8. Pre-Alert Lifecycle & Confirmation Separation
+
+- **Patient pre-alert states (`prealerts`):** `NONE → SENT → RECEIVED → ACCEPTED → PREPARING → READY`, with terminal branches `DECLINED` and `TIMED_OUT`.
+  - `ACCEPTED` acknowledges intent only and **never** reserves a bed or decreases prep time.
+  - `PREPARING` starts elapsed-time prep decay; `READY` zeroes base prep (serial queue wait still applies).
+  - `READY` locks direct transitions to `DECLINED`/`TIMED_OUT`/`ACCEPTED`/`PREPARING` (`409 INVALID_PREALERT_TRANSITION`); post-`READY` unavailability uses a distinct diversion or resource-outage event.
+  - `DECLINED` and `TIMED_OUT` are **terminal** for that pre-alert attempt (`409 INVALID_PREALERT_TRANSITION` on further progression). Retrying requires a distinct resend (`POST /api/incidents/{id}/prealerts`), which emits a fresh `PREALERT_SENT` audit entry (`is_resend: true`).
+- **Stale-resource confirmation pings (`confirmations`):** Tracked separately (`PENDING`, `CONFIRMED`, `UNAVAILABLE`, `TIMED_OUT`). Triggering `TRIGGER_NO_RESPONSE` without an existing pre-alert records a `TIMED_OUT` confirmation ping only — it preserves stale status and never fabricates a full patient handover card.

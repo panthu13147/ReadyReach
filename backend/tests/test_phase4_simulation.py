@@ -109,6 +109,71 @@ def test_prealert_state_machine_blocks_ready_to_declined_and_regression(client):
         assert resp.json()["error"]["code"] == "INVALID_PREALERT_TRANSITION"
 
 
+def test_timed_out_and_declined_are_terminal_and_require_resend(client):
+    inc_id = _create_stroke(client)
+    client.post(f"/api/incidents/{inc_id}/prealerts", json={"hospital_id": "H2"})
+    tmo = client.post(
+        f"/api/incidents/{inc_id}/hospital-response",
+        json={"hospital_id": "H2", "status": "TIMED_OUT"},
+    )
+    assert tmo.status_code == 200
+    for bad_status in ("RECEIVED", "ACCEPTED", "PREPARING", "READY", "DECLINED"):
+        resp = client.post(
+            f"/api/incidents/{inc_id}/hospital-response",
+            json={"hospital_id": "H2", "status": bad_status},
+        )
+        assert resp.status_code == 409, f"Expected 409 for TIMED_OUT->{bad_status}"
+        assert resp.json()["error"]["code"] == "INVALID_PREALERT_TRANSITION"
+        assert "new pre-alert" in resp.json()["error"]["message"].lower()
+
+    # Distinct resend creates a fresh SENT attempt and logs a new PREALERT_SENT event.
+    resend = client.post(f"/api/incidents/{inc_id}/prealerts", json={"hospital_id": "H2"})
+    assert resend.status_code == 201
+    assert resend.json()["prealert"]["status"] == "SENT"
+    detail = client.get(f"/api/incidents/{inc_id}").json()
+    assert any(
+        e["event_type"] == "PREALERT_SENT"
+        and "new attempt after timed_out" in e["summary"].lower()
+        for e in detail["timeline"]
+    )
+
+    # DECLINED is likewise terminal for that pre-alert.
+    client.post(
+        f"/api/incidents/{inc_id}/hospital-response",
+        json={"hospital_id": "H2", "status": "DECLINED"},
+    )
+    for bad_status in ("RECEIVED", "ACCEPTED", "PREPARING", "READY", "TIMED_OUT"):
+        resp = client.post(
+            f"/api/incidents/{inc_id}/hospital-response",
+            json={"hospital_id": "H2", "status": bad_status},
+        )
+        assert resp.status_code == 409, f"Expected 409 for DECLINED->{bad_status}"
+        assert resp.json()["error"]["code"] == "INVALID_PREALERT_TRANSITION"
+
+
+def test_trigger_no_response_keeps_confirmation_separate_from_handover(client):
+    inc_id = _create_stroke(client)
+    res = client.post(
+        "/api/simulation/events",
+        json={
+            "event_type": "TRIGGER_NO_RESPONSE",
+            "payload": {"incident_id": inc_id, "hospital_id": "H1"},
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["details"]["handover_created"] is False
+    assert body["details"]["confirmation"]["status"] == "TIMED_OUT"
+    assert body["details"]["confirmation"]["resource_id"] == "ct_scanner"
+
+    h1 = client.get("/api/hospitals/H1").json()
+    assert len(h1["incoming_prealerts"]) == 0
+    assert len(h1["pending_confirmations"]) == 1
+    assert h1["pending_confirmations"][0]["status"] == "TIMED_OUT"
+    ct = next(r for r in h1["resources"] if r["resource_id"] == "ct_scanner")
+    assert ct["freshness_state"] == "STALE"
+
+
 def test_post_ready_diversion_and_resource_outage_promote_backup(client):
     inc_id = _create_stroke(client)
     client.post(f"/api/incidents/{inc_id}/prealerts", json={"hospital_id": "H2"})

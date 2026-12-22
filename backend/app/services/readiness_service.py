@@ -474,10 +474,15 @@ def respond_to_confirmation(
             conf_status = "UNAVAILABLE"
         else:
             # NO_RESPONSE_TIMEOUT: preserve stale observation; never assume available.
+            # Never fabricate a handover card when none exists, and never overwrite READY/DECLINED.
             conf_status = "TIMED_OUT"
             manual_phone = True
             existing_pa = repo.get_prealert(conf["incident_id"], hospital_id)
-            if existing_pa is not None:
+            if existing_pa is not None and existing_pa["status"].upper() not in {
+                "READY",
+                "DECLINED",
+                "TIMED_OUT",
+            }:
                 repo.upsert_prealert({**existing_pa, "status": "TIMED_OUT", "updated_at": now_iso})
 
         updated_conf = {**conf, "status": conf_status, "responded_at": now_iso, "note": note}

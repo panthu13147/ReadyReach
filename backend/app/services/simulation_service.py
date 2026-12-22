@@ -10,7 +10,7 @@ from ..errors import ApiError
 from ..repositories.base import StateRepository
 from ..settings import Settings, format_utc, parse_utc
 from .matching_service import active_requirements_for_incident, evaluate_incident
-from .prealert_service import build_handover_card, record_hospital_response
+from .prealert_service import build_handover_card
 from .readiness_service import respond_to_confirmation, set_diversion, update_resource
 from .routing_service import RouteProvider
 from .ws_manager import WebSocketManager
@@ -320,21 +320,58 @@ def apply_simulation_event(
                 affected = res["reevaluated_incidents"]
                 details = {"confirmation": res["confirmation"], "manual_phone_confirmation_required": True}
             else:
-                res = record_hospital_response(
-                    repo,
-                    config,
-                    route_provider,
-                    scenarios_doc,
-                    ws,
+                # Keep stale-resource confirmation pings separate from patient handover pre-alerts:
+                # record a TIMED_OUT confirmation request instead of fabricating a handover card.
+                rec = evaluate_incident(repo, config, route_provider, scenarios_doc, inc_id)
+                cand = next((c for c in rec["ranked_candidates"] if c["hospital_id"] == hid), None)
+                stale_res = next(
+                    (
+                        r["key"]
+                        for r in (cand["requirements"] if cand else [])
+                        if r["state"] in {"STALE", "UNKNOWN"}
+                    ),
+                    None,
+                )
+                res_id = stale_res or (
+                    "ct_scanner" if "ct_scanner" in config.resources else next(iter(config.resources))
+                )
+                conf = {
+                    "request_id": f"CONF-{uuid4().hex[:8]}",
+                    "incident_id": inc_id,
+                    "hospital_id": hid,
+                    "resource_id": res_id,
+                    "status": "TIMED_OUT",
+                    "requested_at": now_iso,
+                    "responded_at": now_iso,
+                    "note": payload.get(
+                        "note",
+                        "Simulated stale-resource confirmation timeout — unverified; "
+                        "manual phone confirmation required.",
+                    ),
+                }
+                repo.upsert_confirmation(conf)
+                ev = repo.append_event(
+                    event_id=evt_id,
+                    sim_now=now_iso,
+                    actor_role="SIM_OPERATOR",
+                    event_type="CONFIRMATION_RESPONDED",
+                    summary=f"{hid} confirmation for {res_id}: TIMED_OUT (no handover created)",
                     incident_id=inc_id,
                     hospital_id=hid,
-                    status="TIMED_OUT",
-                    note=payload.get("note", "Simulated hospital response timeout — unverified."),
-                    actor_role="SIM_OPERATOR",
-                    event_id=evt_id,
+                    payload={
+                        "request_id": conf["request_id"],
+                        "outcome": "NO_RESPONSE_TIMEOUT",
+                        "resource_id": res_id,
+                    },
                 )
+                if ev:
+                    created_events.append(ev)
                 affected = [inc_id]
-                details = {"prealert_status": res["prealert"]["status"], "manual_phone_confirmation_required": True}
+                details = {
+                    "confirmation": conf,
+                    "handover_created": False,
+                    "manual_phone_confirmation_required": True,
+                }
 
         elif event_type == "TOGGLE_FLOOD":
             current_ids = list(state.get("flood_polygon_ids") or [])

@@ -141,15 +141,15 @@ export function OperationsMap({
       if (isPlanA || isSelected) {
         L.polyline(latlngs, {
           color: '#070b12',
-          weight: isPlanA ? 7 : 5.5,
-          opacity: 0.72,
+          weight: isPlanA ? 7.5 : 5.5,
+          opacity: 0.78,
           interactive: false,
         }).addTo(group);
       }
 
       const line = L.polyline(latlngs, {
         color,
-        weight: isPlanA ? 4 : isSelected ? 3.2 : 2,
+        weight: isPlanA ? 4.5 : isSelected ? 3.2 : 2,
         opacity: role === 'excluded' ? 0.35 : isPlanA || isSelected ? 0.98 : 0.72,
         dashArray:
           role === 'excluded'
@@ -421,16 +421,34 @@ export function OperationsMap({
                   const [mx, my] = projected.toXY(mid[0], mid[1]);
                   const etaText = `${formatMinutes(route.eta_interval.low)}–${formatMinutes(route.eta_interval.high)}m`;
                   const pillW = Math.max(48, etaText.length * 5.8 + 10);
+                  const [ox, oy] =
+                    route.hospital_id === 'H1'
+                      ? [0, -16]
+                      : route.hospital_id === 'H2'
+                        ? [-34, 0]
+                        : route.hospital_id === 'H3'
+                          ? [46, 2]
+                          : [0, 14];
                   return (
                     <g
                       key={route.hospital_id}
                       opacity={role === 'excluded' ? 0.35 : isPlanA || isSelected ? 1 : 0.78}
                     >
+                      {(isPlanA || isSelected) && (
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke="#070b12"
+                          strokeWidth={isPlanA ? 6.5 : 5}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
                       <path
                         d={d}
                         fill="none"
                         stroke={color}
-                        strokeWidth={isPlanA ? 3.5 : isSelected ? 2.8 : 1.8}
+                        strokeWidth={isPlanA ? 4 : isSelected ? 2.8 : 1.8}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeDasharray={
@@ -444,8 +462,8 @@ export function OperationsMap({
                         }
                       />
                       <rect
-                        x={mx - pillW / 2}
-                        y={my - 8}
+                        x={mx + ox - pillW / 2}
+                        y={my + oy - 8}
                         width={pillW}
                         height={15}
                         rx={2}
@@ -454,8 +472,8 @@ export function OperationsMap({
                         strokeWidth={0.9}
                       />
                       <text
-                        x={mx}
-                        y={my + 2.5}
+                        x={mx + ox}
+                        y={my + oy + 2.5}
                         textAnchor="middle"
                         fill={color}
                         fontSize="8.3"

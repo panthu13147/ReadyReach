@@ -30,18 +30,23 @@ export function ConfirmationInbox({
 
   return (
     <section data-testid="confirmation-inbox">
-      <div className="flex items-center justify-between border-b border-[#1e2a3d] bg-[#0e1522] px-3 py-2">
-        <div className="flex items-center gap-1.5">
-          <Bell className="h-3.5 w-3.5 text-[#d99b38]" aria-hidden="true" />
-          <h2 className="ops-section-label text-slate-200">Confirmations ({hospitalId})</h2>
+      <div className="border-b border-[#1e2a3d] bg-[#0e1522] px-3 py-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Bell className="h-3.5 w-3.5 text-[#d99b38]" aria-hidden="true" />
+            <h2 className="ops-section-label text-slate-200">Confirmations ({hospitalId})</h2>
+          </div>
+          <span
+            className={`font-mono text-[10px] tabular-nums ${
+              pendingCount > 0 ? 'font-semibold text-[#f0b95a]' : 'text-slate-400'
+            }`}
+          >
+            {pendingCount} pending
+          </span>
         </div>
-        <span
-          className={`font-mono text-[10px] tabular-nums ${
-            pendingCount > 0 ? 'font-semibold text-[#f0b95a]' : 'text-slate-500'
-          }`}
-        >
-          {pendingCount} pending
-        </span>
+        <p className="mt-0.5 text-[9.5px] text-slate-400">
+          Stale-resource pings only &mdash; separate from patient handover.
+        </p>
       </div>
 
       {confirmations.length === 0 ? (

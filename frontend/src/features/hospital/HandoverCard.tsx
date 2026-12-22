@@ -102,6 +102,8 @@ export function HandoverCard({
     | undefined;
 
   const status = prealert.status.toUpperCase();
+  const isTerminal = status === 'DECLINED' || status === 'TIMED_OUT';
+  const isLocked = status === 'READY' || isTerminal;
   const stepIndex = WORKFLOW_STEPS.indexOf(status as (typeof WORKFLOW_STEPS)[number]);
   const prep = computeRemainingPrep(prealert, basePrepMinutes, simNow);
 
@@ -138,7 +140,7 @@ export function HandoverCard({
         </div>
 
         <div className="flex items-baseline gap-2 font-mono tabular-nums">
-          <span className="text-[9.5px] tracking-wider text-slate-500 uppercase">
+          <span className="text-[9.5px] tracking-wider text-slate-400 uppercase">
             ETA (Sim.)
           </span>
           <span className="text-[15px] font-bold text-[#e8c373]">
@@ -152,18 +154,18 @@ export function HandoverCard({
       {/* Tabular Clinical Observations Strip */}
       <div className="grid grid-cols-2 divide-x divide-y divide-[#1e2a3d] bg-[#090e16] md:grid-cols-5 md:divide-y-0">
         <div className="px-3 py-2">
-          <span className="block font-mono text-[9px] text-slate-500 uppercase">Age Band</span>
+          <span className="block font-mono text-[9px] text-slate-400 uppercase">Age Band</span>
           <span className="font-mono text-xs font-semibold text-white">{ageBand}</span>
         </div>
         <div className="px-3 py-2">
-          <span className="block font-mono text-[9px] text-slate-500 uppercase">LKW</span>
+          <span className="block font-mono text-[9px] text-slate-400 uppercase">LKW</span>
           <span className="font-mono text-xs font-semibold text-white tabular-nums">
             {lkw !== null && lkw !== undefined ? `${lkw}m ago` : '—'}
           </span>
         </div>
         {Object.entries(vitals).slice(0, 3).map(([k, v]) => (
           <div key={k} className="px-3 py-2">
-            <span className="block font-mono text-[9px] text-slate-500 uppercase">
+            <span className="block font-mono text-[9px] text-slate-400 uppercase">
               {humanizeKey(k)}
             </span>
             <span className="font-mono text-xs font-semibold text-white tabular-nums">
@@ -226,7 +228,7 @@ export function HandoverCard({
                     ? 'border-[#cfa048] bg-[#cfa048]/12 text-[#e8c373]'
                     : done
                       ? 'border-[#34b887] bg-[#34b887]/8 text-[#5cd6a6]'
-                      : 'border-[#1e2a3d] bg-[#0e1522] text-slate-500'
+                      : 'border-[#1e2a3d] bg-[#0e1522] text-slate-400'
                 }`}
               >
                 {done && !current ? '✓ ' : ''}
@@ -246,15 +248,32 @@ export function HandoverCard({
         </div>
 
         {status === 'DECLINED' && (
-          <p className="flex items-center gap-1.5 text-[11px] text-[#f0838b]">
-            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            Declined — excluded for this incident; backup promoted.
+          <p
+            data-testid="declined-lock-notice"
+            className="flex items-start gap-1.5 border-l-2 border-[#df5e67] bg-[#1e1216] px-2.5 py-1.5 text-[10.5px] text-rose-100"
+          >
+            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f0838b]" aria-hidden="true" />
+            <span>
+              <strong>Terminal state (DECLINED):</strong> Facility excluded for this incident and
+              backup promoted. Progression actions are disabled — send a{' '}
+              <strong>new pre-alert</strong> from the Dispatcher Console to start a fresh attempt.
+            </span>
           </p>
         )}
         {status === 'TIMED_OUT' && (
-          <p className="flex items-center gap-1.5 text-[11px] text-[#f0b95a]">
-            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-            Timed out — uncertainty preserved and readiness-risk penalty applied.
+          <p
+            data-testid="timed-out-lock-notice"
+            className="flex items-start gap-1.5 border-l-2 border-[#d99b38] bg-[#1c160c] px-2.5 py-1.5 text-[10.5px] text-amber-100"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f0b95a]"
+              aria-hidden="true"
+            />
+            <span>
+              <strong>Terminal state (TIMED_OUT):</strong> Uncertainty preserved and readiness-risk
+              penalty applied. Progression actions are disabled — send a{' '}
+              <strong>new pre-alert</strong> from the Dispatcher Console to retry.
+            </span>
           </p>
         )}
         {status === 'READY' && (
@@ -277,7 +296,8 @@ export function HandoverCard({
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
+            disabled={busyAction !== null || isLocked}
+            title={isTerminal ? 'Terminal pre-alert — send a new pre-alert to retry' : undefined}
             onClick={() => onRespond(prealert.incident_id, 'RECEIVED')}
             className="rounded-[3px] border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -285,7 +305,8 @@ export function HandoverCard({
           </button>
           <button
             type="button"
-            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
+            disabled={busyAction !== null || isLocked}
+            title={isTerminal ? 'Terminal pre-alert — send a new pre-alert to retry' : undefined}
             onClick={() => onRespond(prealert.incident_id, 'ACCEPTED')}
             className="inline-flex items-center gap-1 rounded-[3px] border border-[#34b887]/45 bg-[#34b887]/12 px-2.5 py-1 text-[11px] font-semibold text-[#5cd6a6] transition hover:bg-[#34b887]/22 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -296,7 +317,7 @@ export function HandoverCard({
             <input
               type="number"
               min={0}
-              disabled={status === 'READY' || status === 'DECLINED'}
+              disabled={isLocked}
               aria-label="Confirmed remaining prep minutes (optional)"
               placeholder="min"
               value={prepEstimateInput}
@@ -305,12 +326,8 @@ export function HandoverCard({
             />
             <button
               type="button"
-              disabled={
-                busyAction !== null ||
-                !validCustomPrep ||
-                status === 'READY' ||
-                status === 'DECLINED'
-              }
+              disabled={busyAction !== null || !validCustomPrep || isLocked}
+              title={isTerminal ? 'Terminal pre-alert — send a new pre-alert to retry' : undefined}
               onClick={() => {
                 onRespond(prealert.incident_id, 'PREPARING', parsedCustomPrep);
                 setPrepEstimateInput('');
@@ -323,7 +340,8 @@ export function HandoverCard({
           </div>
           <button
             type="button"
-            disabled={busyAction !== null || status === 'DECLINED'}
+            disabled={busyAction !== null || isTerminal}
+            title={isTerminal ? 'Terminal pre-alert — send a new pre-alert to retry' : undefined}
             onClick={() => onRespond(prealert.incident_id, 'READY')}
             className="rounded-[3px] bg-[#2a936b] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#34b887] disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -334,22 +352,30 @@ export function HandoverCard({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
+            disabled={busyAction !== null || isLocked}
+            title={
+              status === 'READY'
+                ? 'READY cases cannot transition to TIMED_OUT'
+                : isTerminal
+                  ? 'Terminal pre-alert — send a new pre-alert to retry'
+                  : undefined
+            }
             onClick={() => onRequestTimeout(prealert.incident_id)}
-            title={status === 'READY' ? 'READY cases cannot transition to TIMED_OUT' : undefined}
             className="rounded-[3px] border border-[#d99b38]/45 bg-[#d99b38]/12 px-2.5 py-1 text-[11px] font-medium text-[#f0b95a] transition hover:bg-[#d99b38]/22 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Timed Out
           </button>
           <button
             type="button"
-            disabled={busyAction !== null || status === 'READY' || status === 'DECLINED'}
-            onClick={() => onRequestDecline(prealert.incident_id)}
+            disabled={busyAction !== null || isLocked}
             title={
               status === 'READY'
                 ? 'Use Activate Diversion or report a required resource unavailable instead'
-                : undefined
+                : isTerminal
+                  ? 'Terminal pre-alert — send a new pre-alert to retry'
+                  : undefined
             }
+            onClick={() => onRequestDecline(prealert.incident_id)}
             className="rounded-[3px] border border-[#df5e67]/45 bg-[#df5e67]/12 px-2.5 py-1 text-[11px] font-semibold text-[#f0838b] transition hover:bg-[#df5e67]/22 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Decline
