@@ -1,6 +1,6 @@
-# ReadyReach Mumbai — Limitations, Safety & Governance
+# ResQPath Mumbai — Limitations, Safety & Governance
 
-> **Scope Statement:** ReadyReach Mumbai is an advisory hackathon decision-support simulation (`SIMULATED`). It is **not** a live emergency dispatch system, medical device, clinically validated triage protocol, or guaranteed bed-reservation platform.
+> **Scope Statement:** ResQPath Mumbai is an advisory hackathon decision-support simulation (`SIMULATED`). It is **not** a live emergency dispatch system, medical device, clinically validated triage protocol, or guaranteed bed-reservation platform.
 
 ---
 
@@ -19,8 +19,8 @@
 - **Heuristic readiness risk (`R_h`):** `R_h ∈ [0, 1]` combines smooth age-ramp TTL decay, tier adjustments, and optional Beta-Binomial history using a configurable noisy-OR formula. It is **not a calibrated probability** and must not be presented as a statistically validated expected value.
 - **Single-hop backup assumption:** `C_redirect,h` assumes the next backup hospital accepts. In the simulator, `backup_rejection_rate` defaults to `0.0`; non-zero rejection is stress-tested explicitly in `sensitivity_results.csv`.
 - **Simple serial queue model:** Serial resources (`ct_scanner`, `emergency_ot_slots`) add fixed default service minutes (`20m` / `60m`) per acknowledged inbound case rather than a full multi-server hospital scheduling simulator.
-- **4-hospital synthetic fixture:** Evaluation uses four fictional sites (`H1–H4`). In severe regimes, simultaneous apparent depletion produces `no_eligible` (`5.4%` for ReadyReach, `9.5%` for Baseline C), triggering a `40m` escalation penalty that inflates `P90` (`59.66m`) and edges ReadyReach behind Nearest (`48.68m`) on tail latency and in `monsoon` (`+0.21m`) / `high_demand` (`+2.22m`).
-- **Paired mean CI vs Nearest crosses zero:** Across the 50 held-out shared seeds, `ReadyReach − Baseline A` Mean T2T is `−0.65m [−1.40, +0.15]`, whereas Median (`−3.89m [−5.23, −2.57]`) and Redirections/100 (`−27.6 [−30.4, −24.8]`, lower in `50/50` seeds) clearly favor ReadyReach.
+- **4-hospital synthetic fixture:** Evaluation uses four fictional sites (`H1–H4`). In severe regimes, simultaneous apparent depletion produces `no_eligible` (`5.4%` for ResQPath, `9.5%` for Baseline C), triggering a `40m` escalation penalty that inflates `P90` (`59.66m`) and edges ResQPath behind Nearest (`48.68m`) on tail latency and in `monsoon` (`+0.21m`) / `high_demand` (`+2.22m`).
+- **Paired mean CI vs Nearest crosses zero:** Across the 50 held-out shared seeds, `ResQPath − Baseline A` Mean T2T is `−0.65m [−1.40, +0.15]`, whereas Median (`−3.89m [−5.23, −2.57]`) and Redirections/100 (`−27.6 [−30.4, −24.8]`, lower in `50/50` seeds) clearly favor ResQPath.
 
 ---
 

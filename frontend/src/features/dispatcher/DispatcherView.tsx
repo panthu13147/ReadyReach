@@ -180,7 +180,7 @@ export function DispatcherView({
           </aside>
           <EmptyState
             title="No active incident selected"
-            description="Create a synthetic emergency using the form on the left to evaluate fictional hospitals H1–H4 via the ReadyReach matching engine."
+            description="Create a synthetic emergency using the form on the left to evaluate fictional hospitals H1–H4 via the ResQPath matching engine."
           />
         </div>
       </div>

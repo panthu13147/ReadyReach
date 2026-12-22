@@ -1,4 +1,4 @@
-# ReadyReach Mumbai — Architecture
+# ResQPath Mumbai — Architecture
 
 > **Status:** Hackathon prototype / decision-support simulation (`SIMULATED`).  
 > Not a live dispatch platform, medical device, clinical triage authority, or bed-reservation system.
@@ -7,7 +7,7 @@
 
 ## 1. High-Level System Design
 
-ReadyReach Mumbai is implemented as a **single-process modular monolith** preserving the original, untouched Python matching engine (`readyreach_v4/`):
+ResQPath Mumbai is implemented as a **single-process modular monolith** preserving the original, untouched Python matching engine (`readyreach_v4/`):
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ flowchart LR
     subgraph SIM["Independent Ground-Truth Simulator"]
         TS["TruthState\n(Hidden)"]
         OP["ObservationProcess\n(Lagged / Noisy / Missing)"]
-        POL["Policies: A, B, C, ReadyReach\n+ 5 Ablations"]
+        POL["Policies: A, B, C, ResQPath\n+ 5 Ablations"]
         EXP["ExperimentRunner\nTrain 100-119 | Eval 200-249\n2,000 Bootstrap Resamples"]
     end
 

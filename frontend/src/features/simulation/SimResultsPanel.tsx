@@ -33,7 +33,8 @@ const SHORT_NAME = (s: string) =>
     .replace('Baseline A (Nearest)', 'Base A: Nearest')
     .replace('Baseline B (Nearest Static)', 'Base B: Static')
     .replace('Baseline C (Latest Report)', 'Base C: Latest')
-    .replace('ReadyReach (Full)', 'ReadyReach (Full)');
+    .replace('ReadyReach (Full)', 'ResQPath (Full)')
+    .replace('ReadyReach', 'ResQPath');
 
 const TOOLTIP_STYLE = {
   background: '#0a0f18',
@@ -609,7 +610,7 @@ export function SimResultsPanel() {
                       <Bar dataKey="Base A: Nearest" fill={PALETTE.rose} radius={[2, 2, 0, 0]} isAnimationActive={false} />
                       <Bar dataKey="Base B: Static" fill={PALETTE.amber} radius={[2, 2, 0, 0]} isAnimationActive={false} />
                       <Bar dataKey="Base C: Latest" fill={PALETTE.blue} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                      <Bar dataKey="ReadyReach" fill={PALETTE.gold} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                      <Bar dataKey="ReadyReach" name="ResQPath" fill={PALETTE.gold} radius={[2, 2, 0, 0]} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -622,7 +623,7 @@ export function SimResultsPanel() {
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-xs font-semibold text-white">
-                      Ablation Delta vs Full ReadyReach (Δ Mean T2T)
+                      Ablation Delta vs Full ResQPath (Δ Mean T2T)
                     </h3>
                     <p className="text-[10px] text-slate-400">
                       Positive (+m) indicates worse T2T when component is disabled
@@ -729,7 +730,7 @@ export function SimResultsPanel() {
                       <Line
                         type="monotone"
                         dataKey="ReadyReach"
-                        name="ReadyReach"
+                        name="ResQPath"
                         stroke={PALETTE.gold}
                         strokeWidth={2.2}
                         dot={{ r: 3.5 }}

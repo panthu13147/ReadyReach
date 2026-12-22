@@ -1,4 +1,4 @@
-# ReadyReach Mumbai — 60–90 Second Demo Script
+# ResQPath Mumbai — 60–90 Second Demo Script
 
 > **Tagline:** *"The right hospital, with the right resources, at the right time."*
 >
@@ -33,7 +33,7 @@ Open **http://127.0.0.1:5173** at `1366×768` or `1440×900`. Confirm `Live WS` 
 
 ### `10–20 s` — Smart Matching (Why Nearest ≠ Best)
 - Point to the **Corridor Map**, **Plan A/B/C matrix**, and **Reserve `H1`** strip.
-- **Say:** *"H1 is closest at 7 minutes, but its CT report is 55 minutes stale — beyond the 30-minute TTL. ReadyReach holds H1 back as Plan-A Restricted reserve and recommends verified H2 (17 min, RA-T2T 29.2 min) as Plan A, with H3 (18 min) as Shadow Plan B and H4 (27 min) as Plan C. Scores are heuristics, not calibrated probabilities."*
+- **Say:** *"H1 is closest at 7 minutes, but its CT report is 55 minutes stale — beyond the 30-minute TTL. ResQPath holds H1 back as Plan-A Restricted reserve and recommends verified H2 (17 min, RA-T2T 29.2 min) as Plan A, with H3 (18 min) as Shadow Plan B and H4 (27 min) as Plan C. Scores are heuristics, not calibrated probabilities."*
 - Click **`Pre-Alert`** on **`H2`** *(note: optional quick click on Reserve `H1` → `Ping Confirm` sends a confirmation ping too)*.
 
 ### `20–30 s` — Hospital Pre-Alert & ED Desk
@@ -53,7 +53,7 @@ Open **http://127.0.0.1:5173** at `1366×768` or `1440×900`. Confirm `Live WS` 
 
 ### `60–90 s` — 1,000-Case Simulation Results & Honest Trade-Offs
 - Open **Simulation Control** → **Evaluation Results** (`full_eval`, `n = 1,000`, held-out seeds `200–249`).
-- **Say:** *"In our isolated ground-truth simulator across 1,000 synthetic cases, ReadyReach delivers the lowest overall mean T2T (35.85 min), lowest median T2T (35.55 min), highest fresh-dispatch rate (36.4%), and 27.6 fewer redirections per 100 cases than nearest-hospital routing across all 50 held-out seeds. Honestly, though: mean T2T confidence intervals overlap Baselines A and B, Baseline A posts a lower P90 (48.68 vs 59.66 min) and edges ReadyReach during monsoon and high demand because our 5.4% no-eligible escalations carry a 40-minute penalty. All metrics are simulated — clinical validation and live GraphHopper/HMS feeds come next."*
+- **Say:** *"In our isolated ground-truth simulator across 1,000 synthetic cases, ResQPath delivers the lowest overall mean T2T (35.85 min), lowest median T2T (35.55 min), highest fresh-dispatch rate (36.4%), and 27.6 fewer redirections per 100 cases than nearest-hospital routing across all 50 held-out seeds. Honestly, though: mean T2T confidence intervals overlap Baselines A and B, Baseline A posts a lower P90 (48.68 vs 59.66 min) and edges ResQPath during monsoon and high demand because our 5.4% no-eligible escalations carry a 40-minute penalty. All metrics are simulated — clinical validation and live GraphHopper/HMS feeds come next."*
 - Close with: ***"Build for the moment that matters."***
 
 ---

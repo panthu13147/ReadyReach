@@ -1,4 +1,4 @@
-"""Generate the final editable 12-slide ReadyReach Mumbai presentation.
+"""Generate the final editable 12-slide ResQPath Mumbai presentation.
 
 Output: docs/ReadyReach_Mumbai_Final_Presentation.pptx
 Strictly grounded in verified source code, docs/screenshots/, live engine output,
@@ -25,9 +25,9 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parent
 RES = ROOT / "results"
 SHOTS = ROOT / "screenshots"
-OUT_PATH = ROOT / "ReadyReach_Mumbai_Final_Presentation.pptx"
+OUT_PATH = ROOT / "ResQPath_Mumbai_Final_Presentation.pptx"
 
-# ReadyReach frozen midnight-navy + muted gold design system
+# ResQPath frozen midnight-navy + muted gold design system
 BG = RGBColor(7, 11, 18)            # #070B12
 PANEL = RGBColor(11, 17, 27)        # #0B111B
 PANEL_ALT = RGBColor(14, 21, 33)    # #0E1521
@@ -207,7 +207,7 @@ def add_chrome(
     accent_bar(slide, 0.55, 7.06, 12.23, 0.012, LINE)
     textbox(
         slide, 0.55, 7.12, 9.8, 0.26,
-        f"ReadyReach Mumbai  •  Singularity 2.0 Hackathon  •  Judging Criterion: {criterion}",
+        f"ResQPath Mumbai  •  Singularity 2.0 Hackathon  •  Judging Criterion: {criterion}",
         size=7.9, color=MUTED, font=FONT_MONO,
     )
     textbox(
@@ -304,7 +304,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
     bp.font.bold = True
     bp.font.color.rgb = GOLD_HI
 
-    textbox(s, 0.90, 1.58, 6.2, 0.85, "ReadyReach\nMumbai", size=44, color=WHITE, bold=True, line_spacing=1.02)
+    textbox(s, 0.90, 1.58, 6.2, 0.85, "ResQPath\nMumbai", size=44, color=WHITE, bold=True, line_spacing=1.02)
     textbox(
         s, 0.90, 3.05, 6.2, 0.42,
         "Intelligent Ambulance Routing & Hospital Pre-Alert",
@@ -354,7 +354,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
         size=8.8, color=GOLD_HI, font=FONT_MONO,
     )
     accent_bar(s, 0.55, 7.06, 12.23, 0.012, LINE)
-    textbox(s, 0.55, 7.12, 9.5, 0.26, "ReadyReach Mumbai  •  Singularity 2.0 Hackathon  •  Advisory Prototype Only", size=7.9, color=MUTED, font=FONT_MONO)
+    textbox(s, 0.55, 7.12, 9.5, 0.26, "ResQPath Mumbai  •  Singularity 2.0 Hackathon  •  Advisory Prototype Only", size=7.9, color=MUTED, font=FONT_MONO)
     textbox(s, 11.55, 7.12, 1.23, 0.26, "01 / 12", size=8.2, color=GOLD_HI, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
 
     # ------------------------------------------------------------------
@@ -397,7 +397,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
         ("Patient (Synthetic):", "Age band 55–64, suspected acute stroke, last-known-well 45m ago, BP 158/94, SpO₂ 96%."),
         ("Nearest Hospital — H1:", "Only 7 min away, BUT its CT scanner report is 55 min stale (past 30m TTL)."),
         ("What Distance Routing Does:", "Sends RR-001 blind to H1. If CT is down, turnaround + secondary transfer adds ~18+ min."),
-        ("What ReadyReach Does:", "Holds H1 as Plan-A Restricted reserve; selects verified H2 (17 min), with H3 (18 min) as Shadow Plan B."),
+        ("What ResQPath Does:", "Holds H1 as Plan-A Restricted reserve; selects verified H2 (17 min), with H3 (18 min) as Shadow Plan B."),
     ]
     bullets(s, 8.58, 2.86, 3.98, 2.80, story, size=10.0, space_after=11, bullet_color=GOLD_HI)
 
@@ -421,7 +421,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
     s = prs.slides.add_slide(blank)
     add_chrome(
         s, 3, "03  •  Stakeholders & Pain Points",
-        "Four Stakeholders — Before vs. After ReadyReach",
+        "Four Stakeholders — Before vs. After ResQPath",
         "Advisory coordination layered cleanly onto existing emergency workflows without forcing heavy integrations or removing human control",
         "Problem & Relevance",
     )
@@ -880,7 +880,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
     s = prs.slides.add_slide(blank)
     add_chrome(
         s, 11, "11  •  1,000-Case Held-Out Evaluation",
-        "SIMULATED RESULTS — Baselines vs. ReadyReach & Ablations",
+        "SIMULATED RESULTS — Baselines vs. ResQPath & Ablations",
         "Train seeds 100–119 (weights frozen) • Held-out eval seeds 200–249 (20 cases/seed = 1,000) • 2,000 bootstrap resamples",
         "Impact & Validation Evidence",
         badge_text="SIMULATED RESULTS • n=1,000",
@@ -892,7 +892,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
     fit_image(s, RES / "ablation_results.png", 8.81, 1.40, 3.97, 2.18)
 
     # Bottom left: Strategy summary + paired differences (compact, exact values)
-    textbox(s, 0.55, 3.70, 7.62, 0.20, "HELD-OUT METRICS & PAIRED 50-SEED DIFFERENCES (ReadyReach − Baseline, 95% CI)", size=7.8, color=GOLD_HI, bold=True, font=FONT_MONO)
+    textbox(s, 0.55, 3.70, 7.62, 0.20, "HELD-OUT METRICS & PAIRED 50-SEED DIFFERENCES (ResQPath − Baseline, 95% CI)", size=7.8, color=GOLD_HI, bold=True, font=FONT_MONO)
     st_sh = s.shapes.add_table(5, 6, Inches(0.55), Inches(3.93), Inches(7.62), Inches(1.66))
     st = st_sh.table
     _clear_table_style(st)
@@ -905,7 +905,7 @@ def build_deck(out_path: Path = OUT_PATH) -> Path:
         ("Nearest A", "36.50 [35.79, 37.17]", "39.09", "48.68", "74.3 [71.7, 76.7]", "20.9% / 0.0%"),
         ("Static B", "36.94 [36.09, 37.73]", "38.83", "52.15", "68.8 [66.1, 71.3]", "28.4% / 0.0%"),
         ("Dashboard C", "39.24 [38.33, 40.16]", "37.12", "60.41", "41.7 [39.3, 44.3]", "30.0% / 9.5%"),
-        ("ReadyReach", "35.85 [34.87, 36.77]", "35.55", "59.66", "46.7 [44.1, 49.3]", "36.4% / 5.4%"),
+        ("ResQPath", "35.85 [34.87, 36.77]", "35.55", "59.66", "46.7 [44.1, 49.3]", "36.4% / 5.4%"),
     ]
     for r, row in enumerate(srows, start=1):
         bg = RGBColor(16, 25, 36) if r == 4 else (PANEL if r % 2 == 1 else PANEL_ALT)

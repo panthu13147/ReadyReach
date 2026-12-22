@@ -107,7 +107,7 @@ export function Layout({
             <div className="flex items-center gap-2">
               <div className="leading-none">
                 <h1 className="text-[13px] font-semibold tracking-tight text-white whitespace-nowrap">
-                  ReadyReach <span className="text-[#e8c373]">Mumbai</span>
+                  ResQPath <span className="text-[#e8c373]">Mumbai</span>
                 </h1>
                 <p className="mt-0.5 font-mono text-[9px] tracking-[0.06em] text-slate-500 uppercase whitespace-nowrap">
                   Advisory Dispatch &bull; v{health?.engine_version ?? '0.4.0'}

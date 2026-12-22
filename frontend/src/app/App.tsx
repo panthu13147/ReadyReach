@@ -191,7 +191,7 @@ export function App() {
       if (cached.detail) setDetail(cached.detail);
       if (cached.savedAt) setCacheSavedAt(cached.savedAt);
       setBootError(
-        err instanceof Error ? err.message : 'Could not reach the ReadyReach FastAPI backend.',
+        err instanceof Error ? err.message : 'Could not reach the ResQPath FastAPI backend.',
       );
     } finally {
       setBootLoading(false);
@@ -351,11 +351,11 @@ export function App() {
       cacheSavedAt={cacheSavedAt}
     >
       {bootLoading ? (
-        <LoadingState label="Connecting to ReadyReach FastAPI backend & loading YAML pathways..." />
+        <LoadingState label="Connecting to ResQPath FastAPI backend & loading YAML pathways..." />
       ) : bootError || !config ? (
         <div className="mx-auto max-w-2xl py-8">
           <ErrorState
-            title="Unable to initialize ReadyReach Console"
+            title="Unable to initialize ResQPath Console"
             message={
               bootError ?? 'Start the FastAPI backend at http://127.0.0.1:8000 and retry.'
             }

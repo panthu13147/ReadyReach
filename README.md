@@ -1,10 +1,10 @@
-# ReadyReach Mumbai
+# ResQPath Mumbai
 
 **Singularity 2.0 Hackathon** — *The right hospital, with the right resources, at the right time.*
 
 Advisory readiness-aware ambulance-to-hospital coordination & Shadow Plan B prototype for Mumbai-style emergency scenarios.
 
-> **SIMULATED PROTOTYPE:** All hospital locations (`H1–H4`), capabilities, ICU/CT/team capacities, patient handover cards, flood polygons, traffic multipliers, and 1,000-case simulation metrics are **fictional and synthetic**. ReadyReach is advisory decision support only — not a live 108/BMC dispatch platform, medical device, diagnostic tool, or guaranteed bed-reservation system.
+> **SIMULATED PROTOTYPE:** All hospital locations (`H1–H4`), capabilities, ICU/CT/team capacities, patient handover cards, flood polygons, traffic multipliers, and 1,000-case simulation metrics are **fictional and synthetic**. ResQPath is advisory decision support only — not a live 108/BMC dispatch platform, medical device, diagnostic tool, or guaranteed bed-reservation system.
 
 ---
 
@@ -15,7 +15,7 @@ Advisory readiness-aware ambulance-to-hospital coordination & Shadow Plan B prot
   1. **Dispatcher Console:** Corridor Map (Leaflet OSM + local GeoJSON/SVG fallback), Plan A/B/C hairline matrix, Reserve/Excluded strips, Score Breakdown (`RA-T2T`), live resource TTL ledger, Audit Timeline, Pre-Alerts, and logged manual overrides.
   2. **Hospital Console:** Scoped demo-role desk (`H1–H4`), incoming emergency queue, pseudonymous handover card, strict pre-alert workflow (`RECEIVED → ACCEPTED → PREPARING → READY`; terminal `DECLINED` / `TIMED_OUT` and locked `READY → DECLINED` return `409`), separate stale-resource confirmation inbox, and tabular Resource Availability Ledger.
   3. **Simulation Control & Evaluation Results:** Deterministic scenario reset, Kurla/Hindmata flood polygons, traffic regimes, outages, timeouts, diversion, clock stepping, reporting lag, offline UUID queue/conflict sync, simultaneous-incident herding checks, and an interactive report viewer for `full_eval` (`n = 1,000`).
-- **Independent Ground-Truth Simulator (`simulator/`):** Strict `TruthState` / `ObservationProcess` isolation comparing Baselines A/B/C vs ReadyReach, 5 ablations, 12 sensitivity sweeps, and paired cluster-bootstrap 95% CIs across 50 shared held-out seeds (`200–249`).
+- **Independent Ground-Truth Simulator (`simulator/`):** Strict `TruthState` / `ObservationProcess` isolation comparing Baselines A/B/C vs ResQPath, 5 ablations, 12 sensitivity sweeps, and paired cluster-bootstrap 95% CIs across 50 shared held-out seeds (`200–249`).
 
 ---
 
@@ -70,9 +70,9 @@ cd frontend; npm run typecheck; npm run lint; npm run test -- --run; npm run bui
 | Baseline A (Nearest) | `36.50m [35.79, 37.17]` | `39.09m` | **`48.68m`** | `74.3` | `25.7%` | `20.9%` | `0.0%` |
 | Baseline B (Nearest Static) | `36.94m [36.09, 37.73]` | `38.83m` | `52.15m` | `68.8` | `31.2%` | `28.4%` | `0.0%` |
 | Baseline C (Latest Report) | `39.24m [38.33, 40.16]` | `37.12m` | `60.41m` | **`41.7`** | **`58.3%`** | `30.0%` | `9.5%` |
-| **ReadyReach** | **`35.85m [34.87, 36.77]`** | **`35.55m`** | `59.66m` | `46.7` | `53.3%` | **`36.4%`** | `5.4%` |
+| **ResQPath** | **`35.85m [34.87, 36.77]`** | **`35.55m`** | `59.66m` | `46.7` | `53.3%` | **`36.4%`** | `5.4%` |
 
-*(Honest disclosure: Mean T2T CI overlaps Baselines A/B; Baseline A achieves lower P90 and edges ReadyReach in `monsoon` and `high_demand` due to ReadyReach's `5.4%` `no_eligible` `40m` escalation penalty. Full paired seed CIs, ablations, and charts in [`docs/results/`](docs/results/).)*
+*(Honest disclosure: Mean T2T CI overlaps Baselines A/B; Baseline A achieves lower P90 and edges ResQPath in `monsoon` and `high_demand` due to ResQPath's `5.4%` `no_eligible` `40m` escalation penalty. Full paired seed CIs, ablations, and charts in [`docs/results/`](docs/results/).)*
 
 ---
 

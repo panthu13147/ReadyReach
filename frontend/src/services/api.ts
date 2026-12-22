@@ -58,7 +58,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiClientError(
       0,
       'NETWORK_ERROR',
-      err instanceof Error ? err.message : 'Unable to reach the ReadyReach backend.',
+      err instanceof Error ? err.message : 'Unable to reach the ResQPath backend.',
     );
   }
 

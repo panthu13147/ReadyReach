@@ -89,7 +89,7 @@ def create_app(
             repo.close()
 
     app = FastAPI(
-        title="ReadyReach Mumbai API (SIMULATED)",
+        title="ResQPath Mumbai API (SIMULATED)",
         version="0.1.0",
         description=(
             "Advisory hackathon simulation backend wrapping readyreach_v4. "

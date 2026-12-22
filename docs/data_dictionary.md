@@ -1,4 +1,4 @@
-# ReadyReach Mumbai — Data Dictionary
+# ResQPath Mumbai — Data Dictionary
 
 > **Disclosure:** All hospital records, capacities, incidents, vitals, traffic multipliers, flood polygons, and batch simulation metrics are **SIMULATED**. Only optional OpenStreetMap basemap tiles/road geometry (when online) derive from public geographic data with attribution.
 
@@ -121,8 +121,8 @@ Active flood polygons add `+2.0 min` upper uncertainty in addition to corridor d
 | `scenario_parameters.yaml` | Exact seeds, case count, noise/outage/demand parameters, tuning disclosure |
 | `metrics_by_strategy.csv` | Held-out summary (`n = 1,000`) with cluster-bootstrap 95% CIs across 50 seeds |
 | `metrics_by_seed.csv` | Per-seed (`200–249`) metrics for all 4 strategies (`200` rows) |
-| `paired_seed_comparisons.json` | Paired differences (`ReadyReach − Baseline`) & 95% bootstrap CIs across shared seeds |
-| `ablation_results.csv` | Full ReadyReach vs 5 single-feature ablations (`n = 1,000` each) |
+| `paired_seed_comparisons.json` | Paired differences (`ResQPath − Baseline`) & 95% bootstrap CIs across shared seeds |
+| `ablation_results.csv` | Full ResQPath vs 5 single-feature ablations (`n = 1,000` each) |
 | `sensitivity_results.csv` | `94` rows across 12 one-at-a-time sweeps on training seeds `100–107` (`120` cases/pt) |
 | `*.png` (6 charts) | Slide-ready matplotlib charts stamped `SIMULATED RESULTS`, `n`, and seed/grid range |
 
